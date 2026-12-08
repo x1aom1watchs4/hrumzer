@@ -5,10 +5,12 @@ This folder contains a source-level UI and data-binding prototype for the standa
 ## Included
 
 - Black terminal-style LVGL screen with green accents.
-- Real time, date (day/month), and battery subscriptions through the documented `dataman.subscribe(key, object, callback)` interface.
+- Time, date (day/month), and battery subscriptions through `dataman.subscribe(key, object, callback)`.
+- Each subscription is bound to its own LVGL label, matching the documented API.
 - Q24.8 values are decoded by dividing by 256; the documented invalid sentinel is treated as unavailable.
-- The START label handles an LVGL click and reports the touch event. It does not reboot or launch an app.
-- If the dataman module or individual keys are unavailable, the UI leaves values as placeholders rather than fabricating data.
+- The status line counts distinct keys that have actually delivered valid data. A successful subscribe call alone is not treated as proof that a data source works.
+- START handles an LVGL click and reports the touch event. It does not reboot or launch an app.
+- If the dataman module, a key, or a data value is unavailable, the UI leaves that value as a placeholder rather than fabricating data.
 
 ## Data keys used
 
@@ -18,7 +20,7 @@ This folder contains a source-level UI and data-binding prototype for the standa
 - `dateMonth`
 - `systemStatusBattery`
 
-The community API documentation lists these keys and marks Xiaomi Watch S4 41 mm as supported for the dataman module. Actual delivery of each key still needs to be tested on the physical watch and exact firmware.
+The community API documentation lists these keys and marks Xiaomi Watch S4 41 mm as supported for the dataman module. The key list and Q24.8 encoding are documented, but actual delivery still needs testing on the physical watch and exact firmware.
 
 ## Compatibility status
 
@@ -34,9 +36,9 @@ Sources:
 
 **Source prototype only — not yet a verified installable watchface.**
 
-Before creating an EasyFace project/package, confirm the S4 41 mm DeviceType, compiler profile, and exact 466x466 layout expectations from an S4 41 mm project or physical device metadata. Do not guess these values.
+EasyFace's official release page currently shows v4.23, while the repository's latest metadata may indicate newer activity; verify the release archive and Gen2 compiler files before installing. The EasyFace README lists Watch S4 as a Gen2 target. That does not establish a correct S4 41 mm DeviceType or guarantee compatibility with firmware 3.2.76.
 
-EasyFace currently documents S4 as a Gen2 target. Its emulator README describes an S3-sized emulator as compatible with S1/S2/S4, which is useful for an initial visual syntax check but does not prove S4 41 mm firmware compatibility.
+Before creating an installable package, confirm the S4 41 mm DeviceType and compiler profile from an S4 41 mm project or physical device metadata. Do not guess these values.
 
 ## Safety and scope
 
