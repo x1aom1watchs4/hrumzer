@@ -27,8 +27,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: ""
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -49,7 +47,7 @@ jobs:
           git clone https://github.com/sohamashodiya/miband-dev.git /tmp/miband-dev
           git -C /tmp/miband-dev checkout "$UPSTREAM_SHA"
           test -f /tmp/miband-dev/plugins/miband-dev/.claude-plugin/plugin.json
-          mkdir -p tools
+          mkdir -p tools vendor
           cp -R /tmp/miband-dev/plugins/miband-dev/data tools/plugin-defaults
           cp -R /tmp/miband-dev/plugins/miband-dev/tools/vela-calib tools/vela-calib
           cp -R /tmp/miband-dev/plugins/miband-dev/tools/face-calib tools/face-calib
