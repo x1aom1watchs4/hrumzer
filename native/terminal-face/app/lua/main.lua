@@ -6,7 +6,7 @@ local lvgl = require("lvgl")
 local width = lvgl.HOR_RES()
 local height = lvgl.VER_RES()
 
--- Keep subscription tokens/callback targets alive for the face lifetime.
+-- Keep subscription tokens and LVGL targets alive for the face lifetime.
 local active_subscriptions = {}
 
 local function make_screen()
@@ -24,7 +24,6 @@ end
 
 local function entry()
     local screen = make_screen()
-    local status
 
     local function label(y, value, font_size, color)
         return screen:Label {
@@ -45,6 +44,7 @@ local function entry()
     local time_label = label(157, "--:--", 48, "#e8fff0")
     local date_label = label(211, "DATE: -- / --", 14, "#70a982")
     local battery_label = label(245, "BATTERY: --", 13, "#70a982")
+    local status = label(390, "DATAMAN: CHECKING", 13, "#20ff70")
 
     local button = screen:Label {
         x = math.floor((width - 210) / 2),
@@ -64,10 +64,29 @@ local function entry()
     }
     button:add_flag(lvgl.FLAG.CLICKABLE)
 
-    status = label(390, "DATAMAN: CHECKING", 13, "#20ff70")
+    local values = {
+        hour = nil,
+        minute = nil,
+        day = nil,
+        month = nil
+    }
+    local received = {}
+    local expected_count = 5
+    local received_count = 0
+    local api_errors = 0
+    local touch_seen = false
+
+    local function update_status()
+        local prefix = touch_seen and "TOUCH OK / " or ""
+        local suffix = api_errors > 0 and string.format(" / ERR %d", api_errors) or ""
+        status:set {
+            text = string.format("%sDATA %d/%d%s", prefix, received_count, expected_count, suffix)
+        }
+    end
 
     button:onevent(lvgl.EVENT.CLICKED, function()
-        status:set { text = "TOUCH OK / NO SYSTEM ACTION" }
+        touch_seen = true
+        update_status()
     end)
 
     local ok_module, dataman = pcall(require, "dataman")
@@ -76,18 +95,19 @@ local function entry()
         return screen
     end
 
-    local values = {
-        hour = nil,
-        minute = nil,
-        day = nil,
-        month = nil
-    }
-
     local function decode(raw)
         if type(raw) ~= "number" or raw == 2147483647 then
             return nil
         end
         return raw // 256
+    end
+
+    local function mark_received(key)
+        if not received[key] then
+            received[key] = true
+            received_count = received_count + 1
+        end
+        update_status()
     end
 
     local function render_time()
@@ -106,11 +126,12 @@ local function entry()
         end
     end
 
-    local function subscribe(key, on_value)
-        local ok, token = pcall(dataman.subscribe, key, time_label, function(_, raw)
+    local function subscribe(key, target, on_value)
+        local ok, token = pcall(dataman.subscribe, key, target, function(obj, raw)
             local value = decode(raw)
             if value ~= nil then
                 on_value(value)
+                mark_received(key)
             end
         end)
 
@@ -118,40 +139,38 @@ local function entry()
             active_subscriptions[#active_subscriptions + 1] = token
             return true
         end
+
+        api_errors = api_errors + 1
         return false
     end
 
-    local count = 0
-    if subscribe("timeHour", function(v)
-        values.hour = v
+    subscribe("timeHour", time_label, function(value)
+        values.hour = value
         render_time()
-    end) then count = count + 1 end
+    end)
 
-    if subscribe("timeMinute", function(v)
-        values.minute = v
+    subscribe("timeMinute", time_label, function(value)
+        values.minute = value
         render_time()
-    end) then count = count + 1 end
+    end)
 
-    if subscribe("dateDay", function(v)
-        values.day = v
+    subscribe("dateDay", date_label, function(value)
+        values.day = value
         render_date()
-    end) then count = count + 1 end
+    end)
 
-    if subscribe("dateMonth", function(v)
-        values.month = v
+    subscribe("dateMonth", date_label, function(value)
+        values.month = value
         render_date()
-    end) then count = count + 1 end
+    end)
 
-    if subscribe("systemStatusBattery", function(v)
-        battery_label:set { text = string.format("BATTERY: %d%%", v) }
-    end) then count = count + 1 end
+    subscribe("systemStatusBattery", battery_label, function(value)
+        battery_label:set {
+            text = string.format("BATTERY: %d%%", value)
+        }
+    end)
 
-    if count > 0 then
-        status:set { text = "DATAMAN: SUBSCRIBED" }
-    else
-        status:set { text = "DATAMAN: NO KEYS" }
-    end
-
+    update_status()
     return screen
 end
 
