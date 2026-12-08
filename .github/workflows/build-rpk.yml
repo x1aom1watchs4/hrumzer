@@ -1,9 +1,8 @@
-name: Build Vela RPK
+name: Build signed Vela RPK
 
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -25,8 +24,24 @@ jobs:
       - name: Install AIoT-toolkit
         run: npm install --no-audit --no-fund
 
-      - name: Build debug RPK
-        run: npm run build
+      - name: Prepare signing files
+        shell: bash
+        env:
+          SIGNING_PRIVATE_KEY: ${{ secrets.SIGNING_PRIVATE_KEY }}
+          SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+        run: |
+          set -euo pipefail
+          test -n "$SIGNING_PRIVATE_KEY" || { echo "Missing SIGNING_PRIVATE_KEY repository secret"; exit 1; }
+          test -n "$SIGNING_CERTIFICATE" || { echo "Missing SIGNING_CERTIFICATE repository secret"; exit 1; }
+          mkdir -p sign
+          printf '%s' "$SIGNING_PRIVATE_KEY" > sign/private.pem
+          printf '%s' "$SIGNING_CERTIFICATE" > sign/certificate.pem
+          chmod 600 sign/private.pem sign/certificate.pem
+          openssl pkey -in sign/private.pem -noout
+          openssl x509 -in sign/certificate.pem -noout
+
+      - name: Build signed release RPK
+        run: npm run release
 
       - name: Check RPK output
         shell: bash
@@ -35,10 +50,10 @@ jobs:
           find dist -type f -name '*.rpk' -print
           test -n "$(find dist -type f -name '*.rpk' -print -quit)"
 
-      - name: Upload RPK
+      - name: Upload signed RPK
         uses: actions/upload-artifact@v4
         with:
-          name: wrist-web-watch-s4-debug-rpk
+          name: wrist-web-watch-s4-signed-release-rpk
           path: dist/*.rpk
           if-no-files-found: error
           retention-days: 14
