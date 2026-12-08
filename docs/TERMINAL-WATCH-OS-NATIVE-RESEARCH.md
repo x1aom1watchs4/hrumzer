@@ -109,7 +109,7 @@ A source-only implementation was added to `native/terminal-face/app/lua/main.lua
 
 ### Updated EasyFace/emulator finding
 
-The current EasyFace repository README lists Watch S4 among Gen2 models that require replacing compiler files from a release archive. The latest release page surfaced v4.23, while a repository mirror reports a newer v4.51 release; use the official GitHub Releases page to confirm the actual current asset before installing. The MiWatchEmulator README says its S3 environment is compatible with S1/S2/S4, but that is not proof of exact 41 mm firmware behavior.
+The current EasyFace repository README lists Watch S4 among Gen2 models that require replacing compiler files from a release archive. The official GitHub Releases API confirms v4.51 is a published release (published 2026-11-24), with the Gen2 compiler archive attached. Its release notes mention Redmi Watch 6 improvements and generic fixes, not a new S4 41 mm profile or DeviceType. The release confirms the current compiler package exists, but does not resolve 41 mm-specific metadata. The MiWatchEmulator README says its S3 environment is compatible with S1/S2/S4, but that is not proof of exact 41 mm firmware behavior.
 
 References:
 - https://docs.b4qaq.cn/docs/vela/LUA/capabilities/dataman/
@@ -133,7 +133,7 @@ The Lua prototype was corrected so each key is subscribed against its correspond
 
 ### EasyFace release evidence
 
-The official GitHub Releases page currently renders v4.23 as its latest visible release and notes that S4 support was added as a draft in v4.18. A third-party repository mirror reports a v4.51 release dated 2026-11-24, but the official release page does not corroborate that tag in the current rendered listing. Therefore use the official release archive as source of truth and do not claim v4.51 is an official published release based only on the mirror.
+The official GitHub Releases API now confirms v4.51 as a published release dated 2026-11-24, with `EasyFace_Gen2_CompilerV451.zip` attached. The release notes list Redmi Watch 6 improvements and generic fixes; they do not announce a new S4 41 mm profile. The release history's v4.18 notes say S4 support was added as a draft at that time. The README lists Watch S4 among Gen2 targets, but neither source distinguishes 41 mm from 47 mm. This confirms the Gen2 packaging path only, not the 41 mm DeviceType.
 
 The EasyFace README lists Watch S4 in the group requiring Gen2 compiler files, but it does not distinguish 41 mm from 47 mm. This confirms the generation-level packaging path only, not the 41 mm DeviceType.
 
@@ -156,6 +156,27 @@ Its sample `.fprj` uses `DeviceType="362"` with a 466×466 Lua widget. This is g
 
 Template source: https://github.com/FangAiden/LuaDevTemplate
 
-A branch-scoped Lua 5.4 syntax workflow was added at `.github/workflows/terminal-lua-check.yml`. It performs syntax parsing and checks the expected dataman keys; it cannot validate LVGL runtime behavior or generate an installable S4 face. No run result was visible at the time of this update, so the workflow is configured but its execution is not claimed as passed.
+A branch-scoped Lua 5.4 syntax workflow was added at `.github/workflows/terminal-lua-check.yml`. It performs syntax parsing and checks the expected dataman keys; it cannot validate LVGL runtime behavior or generate an installable S4 face. The workflow has now completed successfully on commit `2afd967c3d6b6fd25a4d30bb4158df384267049a` (run 48171404514). This confirms Lua 5.4 syntax parsing and the configured source checks only; it does not validate LVGL runtime behavior or generate an installable S4 face.
 
 The manual validation sequence is documented in [TERMINAL-WATCH-OS-TEST-PLAN.md](TERMINAL-WATCH-OS-TEST-PLAN.md).
+
+
+## Verification update — 2026-12-09
+
+### Official EasyFace release check
+
+The official GitHub Releases API confirms that EasyFace v4.51 is published (2026-11-24) and includes the asset `EasyFace_Gen2_CompilerV451.zip`. Its release notes mention Redmi Watch 6 improvements and generic fixes, not a new S4 41 mm target. The EasyFace README lists S4 in the Gen2 family, and the release history says S4 support was initially added as a draft in v4.18. Neither establishes the 41 mm face DeviceType.
+
+Official release: https://github.com/m0tral/EasyFace/releases/tag/v4.51
+
+### Exact 41 mm profile re-check
+
+The current `watchs4-41` directory in miband-dev contains only `device.json`. Its current contents still set `verified: false`, `face.device_type: null`, and `face.status: experimental`; there is no separate calibration result in that directory. The profile explicitly says its screen dimensions are sourced from product specifications and AstroBox, and that the face identifier remains unknown. No DeviceType has been inferred or copied from the 47 mm model.
+
+Profile: https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/profiles/watchs4-41/device.json
+
+### Repository CI status
+
+The branch-scoped Lua syntax workflow passed on commit `2afd967c3d6b6fd25a4d30bb4158df384267049a` (run 48171404514). This is a source syntax/check result, not a watch emulator test, .face build, or physical installation result.
+
+Run: https://github.com/x1aom1watchs4/hrumzer/actions/runs/48171404514
