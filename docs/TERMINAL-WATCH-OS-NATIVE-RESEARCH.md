@@ -229,3 +229,17 @@ Source audit:
 - https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/pack.mts
 - https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/README.md
 - https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/profiles/watchs4-41/device.json
+
+
+## Owner-provided firmware screen (2026-12-09)
+
+The owner supplied a photo of the watch's Settings > Information screen. It visibly reports operating system Xiaomi HyperOS and system version 3.2.76. The owner separately confirmed the watch region is Global and the target model is Xiaomi Watch S4 41 mm. The photo does not show a complete firmware build identifier; the serial-number area is cropped and is not needed. Record firmware.version as 3.2.76 for the owner's device, but do not infer an internal build/ABI mapping from this short version string.
+
+## Onboarding detail
+
+The upstream new-device.mjs source was inspected. When run against the existing shipped watchs4-41 spec, it detects face.id_digit=null and automatically assigns the next free digit (3-8) in the workspace spec. Therefore the user does not need to guess or manually edit the digit. It also generates calibration kit layouts/pages; generated files are written to the workspace copy, not the plugin's read-only copy. The kit copy must be writable and its shipped defaults must be available under tools/plugin-defaults.
+
+Upstream script inspected at pinned repository revision 4dfb09e5b99180f2d7dc6e870ed5da2c884db758:
+- https://github.com/sohamashodiya/miband-dev/blob/4dfb09e5b99180f2d7dc6e870ed5da2c884db758/plugins/miband-dev/tools/vela-calib/new-device.mjs
+- https://github.com/sohamashodiya/miband-dev/blob/4dfb09e5b99180f2d7dc6e870ed5da2c884db758/plugins/miband-dev/skills/new-project/copy-kit.sh
+- https://github.com/sohamashodiya/miband-dev/blob/4dfb09e5b99180f2d7dc6e870ed5da2c884db758/plugins/miband-dev/skills/new-project/setup-toolkit.sh
