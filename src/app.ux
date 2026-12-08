@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.log("Wrist Web created")
+  },
+  onDestroy() {
+    console.log("Wrist Web destroyed")
+  }
+}
+</script>
