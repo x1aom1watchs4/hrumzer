@@ -180,3 +180,38 @@ Profile: https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-de
 The branch-scoped Lua syntax workflow passed on commit `2afd967c3d6b6fd25a4d30bb4158df384267049a` (run 48171404514). This is a source syntax/check result, not a watch emulator test, .face build, or physical installation result.
 
 Run: https://github.com/x1aom1watchs4/hrumzer/actions/runs/48171404514
+
+
+## Global 41 mm target confirmation and revised calibration route
+
+The user confirmed the physical watch is the **Global** Xiaomi Watch S4 41 mm, and reports firmware **3.2.76**. Treat that firmware string as user-reported and incomplete until the full About-device build string is recorded; do not infer ABI or face compatibility from the short version alone.
+
+The maker's Global product page identifies the 41 mm display as 466 × 466, 1.32 inches, 352 PPI:
+https://www.mi.com/global/product/xiaomi-watch-s4-41mm/
+
+AstroBox's current `devices_v2.json` maps model code `M2502W1` to `xmws441`, name Xiaomi Watch S4 41mm, chip family `bes`, `fetch: true`. This is a useful exact model-family match for the Global 41 mm target. It does not expose a watch-face DeviceType or prove firmware-specific face compatibility:
+https://github.com/AstralSightStudios/AstroBox-Repo/blob/main/devices_v2.json
+
+### Important correction: DeviceType is not necessarily a blocker for a calibration binary
+
+The `miband-dev` face-calibration kit provides a separate experimental route for non-Band10 canvases:
+https://github.com/sohamashodiya/miband-dev/tree/main/plugins/miband-dev/tools/face-calib
+
+Its `pack.mts` calls the toolkit's native packer, but its source comments explain that the packed binary has no resolution or device field; the `wfDef.json` `deviceType` value is not serialized into the binary. The kit therefore marks non-verified devices experimental and requires F1 to be installed and photographed on the actual device. Its documentation explicitly says round 466 px S3/S4/S5 layouts are supported by the calibration layout, but not yet verified on every round device.
+
+For `watchs4-41`, the spec has `builder: pack.mts`, `id_digit: null`, and `device_type: null`. The kit's `new-device.mjs watchs4-41` onboarding step assigns a unique face-ID digit; it does not discover the unknown DeviceType. This creates a possible first-test path without inventing a DeviceType:
+1. Generate only the F1 geometry calibration face for the 41 mm spec.
+2. Pack it with the calibration kit's `pack.mts` path into its experimental binary.
+3. Attempt only the normal, reversible custom-face installation path; if rejected, stop.
+4. Photograph the installed F1 face and compare the rulers/barcode/round boundary. Do not proceed to the full Lua terminal face until F1 is accepted and measured.
+
+This is a calibration binary (.bin) from a community packer, not an EasyFace .face package and not proof of full S4 Global support. It may still be rejected by the watch. No firmware patch, shell command, or privileged system change is part of this route.
+
+The official Xiaomi 41 mm FAQ says standard watchface widgets are currently decorative/non-interactive. That does not disprove Lua event callbacks, but it means the START touch path remains an unverified Lua-layer capability and must be tested separately:
+https://www.mi.com/global/support/faq/details/KA-608032/
+
+### EasyFace official release status
+
+The official GitHub Releases API confirms EasyFace v4.51 is published (2026-11-24) and includes `EasyFace_Gen2_CompilerV451.zip`. Its notes list Redmi Watch 6 improvements and generic fixes, not a 41 mm-specific profile. The EasyFace README lists Watch S4 as a Gen2 model, but does not distinguish 41 mm from 47 mm:
+https://github.com/m0tral/EasyFace/releases/tag/v4.51
+https://github.com/m0tral/EasyFace
