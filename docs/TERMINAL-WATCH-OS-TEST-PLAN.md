@@ -127,3 +127,16 @@ Onboarding uses the upstream new-device.mjs command with the existing watchs4-41
 
 
 CI note (2026-12-09): First executed F1 workflow run reached dependency/toolchain setup and failed because git apply resolved the patch path relative to the nested toolkit repository. Workflow corrected to use GITHUB_WORKSPACE absolute path; awaiting a run against the corrected commit. No F1 package produced yet.
+
+
+## F1 CI build completed (2026-12-09)
+
+- Workflow run: https://github.com/x1aom1watchs4/hrumzer/actions/runs/48173765640
+- Result: success; all steps completed including onboarding, face generation, F1 packaging, and artifact upload.
+- Generated file: calib-watchs4-41-f1-geometry.bin
+- Compiler log: 466x466, 15.6 KiB, 1 element.
+- Generated profile: watchs4-41; generator reports 8 experimental faces and 10 pages, IDs 830000101 through 830000108.
+- Artifact: terminal-watch-os-s4-41-global-f1-experimental (ID 16224340525), expires 2026-12-22; ZIP SHA-256 2d7cdb9deeedd8c95795f3345f82eeed837f14bec7452c0b9d0c06eb0b8dbf39.
+- The owner supplied a photograph showing the F1 Geometry calibration face displayed on the physical watch. This is evidence that this test face was accepted/displayed, but not that geometry is calibrated or that other face types/Lua work.
+- Next calibration procedure per upstream kit: capture the F1 screen; then continue through the remaining calibration faces in batches, photograph them, and run measure_face.py for watchs4-41. Only after measurements and documentation should the profile be marked verified.
+- No system firmware changes were made. Do not treat F1 as the final TERMINAL face.
