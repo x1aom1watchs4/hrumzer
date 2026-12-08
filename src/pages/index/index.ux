@@ -304,13 +304,7 @@ export default {
 
     fetch.fetch({
       url: url,
-      method: 'GET',
       responseType: 'text',
-      header: {
-        'Accept': 'text/html, text/plain, application/xhtml+xml;q=0.9, */*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9,ru;q=0.8',
-        'User-Agent': 'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36'
-      },
       success: function (response) {
         var code = response && response.code ? response.code : 0
         var html = response && typeof response.data === 'string' ? response.data : ''
