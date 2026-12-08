@@ -1,0 +1,60 @@
+# TERMINAL WATCH OS — validation plan for Xiaomi Watch S4 41 mm
+
+## Current artifact
+
+- Source: `native/terminal-face/app/lua/main.lua`
+- Target: standard Xiaomi Watch S4 41 mm, 466×466, model family M2502W1
+- UI: terminal-style LVGL screen with START touch feedback
+- Data: `dataman` subscriptions for timeHour, timeMinute, dateDay, dateMonth, systemStatusBattery
+- Status line: counts distinct keys that actually deliver a valid callback value; it does not count subscription registration as proof of data availability
+
+## Confirmed documentation
+
+The Vela Lua dataman API reference documents `dataman.subscribe(key, obj, callback)`, callback arguments `(obj, value)`, Q24.8 decoding by `value // 256`, invalid sentinel `2147483647`, and the five data keys used by this prototype:
+https://github.com/FangAiden/Vela_Application_Documentation/blob/main/docs-lua/dataman/overview.md
+
+The vendor-module guide explicitly lists dataman as available on Xiaomi Watch S4 41 mm:
+https://docs.b4qaq.cn/docs/vela/LUA/guides/miwear-native/
+
+These are documentation-level claims, not a physical-device test of firmware 3.2.76.
+
+## Automated check
+
+The branch contains `.github/workflows/terminal-lua-check.yml`. It installs Lua 5.4 and runs `luac5.4 -p` on the source, then checks that the expected dataman keys and subscription call remain present.
+
+This validates Lua syntax only. It does not emulate LVGL, validate Xiaomi's injected modules, compile a .face package, or prove S4 41 mm installability.
+
+## Emulator validation
+
+Use the LuaDevTemplate workflow as a reference for the AIoT IDE development loop:
+https://github.com/FangAiden/LuaDevTemplate
+
+Its project file contains `DeviceType="362"` and 466×466 layout. That value is template metadata, not verified evidence for S4 41 mm. Do not copy it into this project. The template's config also includes a sample watchface ID; generate a new ID with the template task rather than reusing it.
+
+Before any build, identify the exact 41 mm DeviceType from a known-good 41 mm project or physical watch metadata. The miband-dev `watchs4-41` profile currently has `device_type: null`, so this remains unresolved:
+https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/profiles/watchs4-41/device.json
+
+## Physical watch test checklist
+
+Only after a package has a verified 41 mm profile and has been built successfully:
+
+1. Install through the normal, reversible watchface installation path; keep the existing face available as rollback.
+2. Confirm the face renders on the round 466×466 screen without clipped labels.
+3. Confirm time changes at the minute boundary.
+4. Confirm date day/month matches the watch's system date.
+5. Compare battery percentage with the system battery indicator.
+6. Tap START and confirm the status line reports touch. No reboot is expected from this prototype.
+7. Record which of the five keys delivered data and the exact firmware/build string.
+
+## Explicit non-goals until separately proven
+
+- No reboot call.
+- No shell execution or privileged commands.
+- No native ELF module loading.
+- No persistent autostart after reboot.
+- No phone companion or Android bridge.
+- No guessed DeviceType, copied 47 mm profile, or firmware patching.
+
+## Exit criteria for the next milestone
+
+The first milestone is complete only when the Lua source passes the syntax workflow, an S4 41 mm-specific package profile is identified from reliable evidence, and the face is physically installed and tested on the exact watch.
