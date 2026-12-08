@@ -78,13 +78,19 @@
       <text class="status">{{status}}</text>
       <input class="diagnostic-button" type="button" value="NETWORK DIAGNOSTIC" onclick="runNetworkDiagnostic" />
       <scroll class="reader" scroll-y="true" bounces="true">
-        <text class="page-text">{{pageText}}</text>
+        <div class="results-heading">
+          <text class="results-title">SEARCH RESULTS</text>
+          <text class="results-count">{{resultCount}}</text>
+        </div>
         <list class="link-list">
           <list-item for="{{links}}" class="link-item" onclick="openLink($item.url)">
             <text class="link-title">{{ $item.title }}</text>
+            <text class="link-snippet">{{ $item.snippet }}</text>
             <text class="link-url">{{ $item.url }}</text>
           </list-item>
         </list>
+        <text class="page-section-title">PAGE TEXT</text>
+        <text class="page-text">{{pageText}}</text>
       </scroll>
       <text class="footer">TEXT MODE · PAGES WITH JAVASCRIPT MAY NOT WORK</text>
     </div>
@@ -173,7 +179,7 @@ function extractLinks(html, baseUrl) {
   var isGoogleSearch = /(^|\.)google\.[^/]+\/search/i.test(baseUrl)
   var match
 
-  while ((match = pattern.exec(source)) && results.length < 12) {
+  while ((match = pattern.exec(source)) && results.length < 18) {
     var hrefMatch = /href\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(match[1])
     if (!hrefMatch) {
       continue
@@ -200,7 +206,8 @@ function extractLinks(html, baseUrl) {
 
     seen[url] = true
     results.push({
-      title: title.slice(0, 70),
+      title: title.slice(0, 90),
+      snippet: htmlToText(match[2] + ' ' + (match[1] || '')).slice(0, 180),
       url: url.slice(0, 250)
     })
   }
@@ -214,6 +221,7 @@ export default {
     status: 'Ready · tap the address field to type',
     pageText: 'Welcome to Wrist Web. Tap the address field, enter a search or website, then press GO / SEARCH. Google searches and text-only page reading use the Vela system network interface.',
     links: [],
+    resultCount: '0 results',
     keyboardVisible: false,
     loading: false,
     history: [],
@@ -303,7 +311,8 @@ export default {
       }
       this.responseMeta = message
       this.responseChunks = []
-      this.links = Array.isArray(message.links) ? message.links.slice(0, 10) : []
+      this.links = Array.isArray(message.links) ? message.links.slice(0, 18) : []
+      this.resultCount = String(this.links.length) + ' results'
       this.currentUrl = String(message.url || '')
       this.address = this.currentUrl
       this.status = 'Phone loaded page · receiving text…'
@@ -321,7 +330,8 @@ export default {
       this.pendingRequestId = ''
       this.pageText = (meta.title ? String(meta.title) + '\\n' : '') +
         this.currentUrl + '\\n\\n' + text.slice(0, 8500)
-      this.status = 'Phone bridge · ' + this.links.length + ' links'
+      this.status = 'Phone bridge · ' + this.links.length + ' results'
+      this.resultCount = String(this.links.length) + ' results'
       this.responseChunks = []
       this.responseMeta = null
     }
@@ -338,6 +348,7 @@ export default {
     page.status = 'Searching with phone…'
     page.pageText = 'Waiting for the Android companion to fetch this page.'
     page.links = []
+    page.resultCount = 'Searching…'
     try {
       page.bridge.send({
         data: { type: 'request', id: requestId, url: url },
@@ -451,7 +462,7 @@ export default {
     } else if (/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?::[0-9]+)?(\/.*)?$/i.test(raw)) {
       target = 'https://' + raw
     } else {
-      target = 'https://www.google.com/search?gbv=1&q=' + encodeURIComponent(raw) + '&num=8'
+      target = 'https://www.google.com/search?gbv=1&q=' + encodeURIComponent(raw) + '&num=20'
     }
 
     this.keyboardVisible = false
@@ -489,6 +500,7 @@ export default {
     page.loading = true
     page.status = 'Loading · network: ' + page.networkType
     page.links = []
+    page.resultCount = 'Searching…'
 
     fetch.fetch({
       url: url,
@@ -506,6 +518,7 @@ export default {
         }
 
         if (!html) {
+          page.resultCount = '0 results'
           page.status = 'Empty response'
           page.pageText = 'The server did not return readable text. This can happen on JavaScript-only pages.'
           page.currentUrl = url
@@ -520,10 +533,11 @@ export default {
         }
 
         page.links = extractLinks(html, url)
+        page.resultCount = String(page.links.length) + ' results'
         page.pageText = (title ? title + '\n' : '') + url + '\n\n' + bodyText.slice(0, 5000)
         page.currentUrl = url
         page.address = url
-        page.status = 'HTTP ' + (code || 'OK') + ' · ' + page.links.length + ' links found'
+        page.status = 'HTTP ' + (code || 'OK') + ' · ' + page.links.length + ' results'
 
         if (addToHistory) {
           var nextHistory = page.history.slice(0, page.historyIndex + 1)
@@ -538,6 +552,7 @@ export default {
       fail: function (error, code) {
         var errorCode = String(code || 'unknown')
         var errorMessage = String(error || 'No error details provided')
+        page.resultCount = 'Search unavailable'
         page.status = 'Network error ' + errorCode + ' · ' + page.networkType
         page.pageText = 'Could not load this page.\\n\\nError code: ' + errorCode + '\\nError details: ' + errorMessage + '\\nDetected network: ' + page.networkType + '\\n\\nCheck that Mi Fitness is connected and the Android phone has internet access. Then try again.'
         network.getType({
@@ -699,29 +714,69 @@ export default {
   margin-top: 8px;
 }
 
+.results-heading {
+  width: 100%;
+  height: 28px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom-width: 1px;
+  border-bottom-color: #dce4ef;
+}
+
+.results-title {
+  color: #202124;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.results-count {
+  color: #5f6368;
+  font-size: 12px;
+}
+
 .link-item {
   width: 100%;
-  min-height: 54px;
+  min-height: 72px;
   flex-direction: column;
   justify-content: center;
-  padding-top: 6px;
-  padding-bottom: 6px;
+  padding-top: 8px;
+  padding-bottom: 8px;
   border-bottom-width: 1px;
-  border-bottom-color: #dadce0;
+  border-bottom-color: #e4e9f1;
 }
 
 .link-title {
-  color: #1a73e8;
+  color: #1769d2;
   font-size: 15px;
+  font-weight: bold;
+  lines: 2;
+  text-overflow: ellipsis;
+}
+
+.link-snippet {
+  color: #39475a;
+  font-size: 12px;
   lines: 2;
   text-overflow: ellipsis;
 }
 
 .link-url {
-  color: #5f6368;
-  font-size: 11px;
+  color: #718096;
+  font-size: 10px;
   lines: 1;
   text-overflow: ellipsis;
+}
+
+.page-section-title {
+  width: 100%;
+  height: 30px;
+  margin-top: 10px;
+  color: #202124;
+  font-size: 13px;
+  font-weight: bold;
+  border-bottom-width: 1px;
+  border-bottom-color: #dce4ef;
 }
 
 .footer {
