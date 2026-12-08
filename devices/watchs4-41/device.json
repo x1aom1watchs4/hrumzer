@@ -1,0 +1,42 @@
+{
+  "schema": "vela-device-spec/1",
+  "id": "watchs4-41",
+  "name": "Xiaomi Watch S4 41 mm",
+  "region": "Global",
+  "verified": false,
+  "about": "Owner-confirmed Xiaomi HyperOS 3.2.76. F1 Geometry calibration face has been generated and displayed on the physical watch. Geometric calibration and other face types remain unverified.",
+  "screen": {
+    "w": 466,
+    "h": 466,
+    "shape": "circle",
+    "diag_in": 1.32,
+    "ppi": 352
+  },
+  "quickapp": {
+    "design_width": 466,
+    "status": "assumed"
+  },
+  "face": {
+    "canvas": {
+      "w": 466,
+      "h": 466
+    },
+    "id_digit": 3,
+    "builder": "pack.mts",
+    "device_type": null,
+    "status": "experimental",
+    "note": "ID digit 3 was assigned by the upstream onboarding script. DeviceType is still unknown. Do not copy values from the 47 mm S4 profile."
+  },
+  "firmware": {
+    "version": "3.2.76",
+    "branch": "Global",
+    "full_build": null
+  },
+  "calib": {
+    "f1_geometry": {
+      "generated": true,
+      "displayed_on_device": true,
+      "measured": false
+    }
+  }
+}
