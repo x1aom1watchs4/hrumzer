@@ -1,0 +1,18 @@
+{
+  "name": "wrist-web-vela",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Text-first browser for Xiaomi Watch S4 41 mm",
+  "engines": {
+    "node": ">=16"
+  },
+  "scripts": {
+    "start": "aiot start --watch",
+    "build": "aiot build",
+    "release": "aiot release"
+  },
+  "devDependencies": {
+    "@aiot-toolkit/jsc": "^1.0.3",
+    "aiot-toolkit": "^2.0.5"
+  }
+}
