@@ -20,39 +20,54 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
+    private lateinit var bridge: WearableBridge
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { WristWebTheme { CompanionScreen() } }
+        bridge = WearableBridge(this)
+        setContent {
+            WristWebTheme {
+                CompanionScreen(
+                    onConnect = { bridge.connect(it) },
+                    onOpenUrl = { bridge.openUrl(it) }
+                )
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        if (::bridge.isInitialized) bridge.close()
+        super.onDestroy()
     }
 }
 
 @Composable
 private fun WristWebTheme(content: @Composable () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val dynamic = android.os.Build.VERSION.SDK_INT >= 31
-    val scheme = if (dynamic) dynamicLightColorScheme(context) else lightColorScheme()
+    val scheme = if (android.os.Build.VERSION.SDK_INT >= 31) dynamicLightColorScheme(context) else lightColorScheme()
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CompanionScreen() {
+private fun CompanionScreen(
+    onConnect: ((String) -> Unit) -> Unit,
+    onOpenUrl: (String) -> Unit
+) {
     var address by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("Ожидает подключения часов") }
+    var note by remember { mutableStateOf("Запускаем Xiaomi XMS…") }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Wrist Web", fontWeight = FontWeight.SemiBold)
-                        Text("COMPANION", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            )
-        }
-    ) { padding ->
+    LaunchedEffect(Unit) { onConnect { note = it } }
+
+    Scaffold(topBar = {
+        CenterAlignedTopAppBar(title = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Wrist Web", fontWeight = FontWeight.SemiBold)
+                Text("XIAOMI XMS COMPANION", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        })
+    }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding)
                 .verticalScroll(rememberScrollState()).padding(20.dp),
@@ -66,9 +81,9 @@ private fun CompanionScreen() {
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(Icons.Rounded.Watch, contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("Твой браузер на запястье", style = MaterialTheme.typography.headlineSmall,
+                    Text("Браузер на запястье", style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("Компаньон Wrist Web для Xiaomi Watch S4",
+                    Text("Телефон загружает страницы и передаёт текст и ссылки на Xiaomi Watch S4.",
                         color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
@@ -84,7 +99,9 @@ private fun CompanionScreen() {
                             Text(note, style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        AssistChip(onClick = { note = "XMS ещё не подключён" }, label = { Text("Проверить") })
+                    }
+                    Button(onClick = { onConnect { note = it } }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Проверить подключение")
                     }
                     HorizontalDivider()
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -92,7 +109,7 @@ private fun CompanionScreen() {
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text("Интернет телефона", fontWeight = FontWeight.Medium)
-                            Text("Будет использоваться для загрузки страниц",
+                            Text("Телефон должен быть включён и иметь доступ в интернет.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -103,28 +120,29 @@ private fun CompanionScreen() {
             Text("Быстрый адрес", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             OutlinedTextField(
                 value = address, onValueChange = { address = it },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text("https://example.com") },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 shape = RoundedCornerShape(20.dp)
             )
             Button(
-                onClick = { note = if (address.isBlank()) "Введи адрес сайта" else "Отправка на часы появится после подключения Xiaomi XMS" },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp)
+                onClick = {
+                    val value = address.trim()
+                    if (value.startsWith("https://") || value.startsWith("http://")) {
+                        onOpenUrl(value)
+                        note = "Команда отправлена часам"
+                    } else note = "Введи полный адрес с http:// или https://"
+                },
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)
             ) { Text("Открыть на часах") }
 
             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             )) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("О приложении", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text("Интерфейс Material You 3 с динамическими цветами Android 12+.",
+                    Text("Как работает", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Часы отправляют запрос через interconnect. XMS принимает его на телефоне, загружает сайт и возвращает текст с найденными ссылками.",
                         style = MaterialTheme.typography.bodyMedium)
-                    Text("Это первая версия интерфейса. Передача страниц между телефоном и часами через Xiaomi XMS пока не реализована.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
