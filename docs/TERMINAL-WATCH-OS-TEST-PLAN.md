@@ -124,3 +124,6 @@ Upstream source inspected:
 - Serial number: not required; do not request it.
 
 Onboarding uses the upstream new-device.mjs command with the existing watchs4-41 spec. It assigns the next available face ID digit automatically; no manual digit selection is needed. The generated calibration pages and F1 binary still need a writable workspace copy of the upstream kits and the pinned band10-toolkit dependency. No installable artifact has been produced or tested on the physical watch yet.
+
+
+CI note (2026-12-09): First executed F1 workflow run reached dependency/toolchain setup and failed because git apply resolved the patch path relative to the nested toolkit repository. Workflow corrected to use GITHUB_WORKSPACE absolute path; awaiting a run against the corrected commit. No F1 package produced yet.
