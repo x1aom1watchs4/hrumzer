@@ -76,7 +76,6 @@
 
     <div if="{{!keyboardVisible}}" class="reader-panel">
       <text class="status">{{status}}</text>
-      <input class="diagnostic-button" type="button" value="NETWORK DIAGNOSTIC" onclick="runNetworkDiagnostic" />
       <scroll class="reader" scroll-y="true" bounces="true">
         <div class="results-heading">
           <text class="results-title">SEARCH RESULTS</text>
