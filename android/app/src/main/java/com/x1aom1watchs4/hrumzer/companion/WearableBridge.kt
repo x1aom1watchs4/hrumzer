@@ -175,7 +175,7 @@ class WearableBridge(context: Context) {
             val doc = Jsoup.parse(html, finalUrl)
             val title = doc.title().take(100)
             doc.select("script,style,noscript,svg,iframe,nav,footer,header").remove()
-            val bodyText = (doc.body()?.text() ?: doc.text()).take(8500)
+            val bodyText = (doc.body()?.text() ?: doc.text()).take(14000)
             val links = JSONArrayBuilder.from(doc, finalUrl)
             send(sourceNodeId, JSONObject().put("type", "response_start").put("id", id)
                 .put("url", finalUrl).put("title", title).put("links", links).toString())
@@ -225,12 +225,17 @@ private object JSONArrayBuilder {
         val result = org.json.JSONArray()
         val seen = HashSet<String>()
         doc.select("a[href]").forEach { link ->
-            if (result.length() >= 10) return@forEach
+            if (result.length() >= 18) return@forEach
             val url = link.absUrl("href")
             val title = link.text().trim()
             if ((url.startsWith("https://") || url.startsWith("http://")) &&
                 title.length >= 2 && seen.add(url)) {
-                result.put(JSONObject().put("title", title.take(70)).put("url", url.take(250)))
+                val parentText = link.parent()?.text()?.trim().orEmpty()
+                val snippet = parentText.removePrefix(title).trim().take(180)
+                result.put(JSONObject()
+                    .put("title", title.take(90))
+                    .put("snippet", snippet)
+                    .put("url", url.take(250)))
             }
         }
         return result
