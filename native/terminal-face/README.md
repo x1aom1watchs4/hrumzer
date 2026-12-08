@@ -1,40 +1,29 @@
-# TERMINAL WATCH OS — S4 41 mm prototype
+# TERMINAL WATCH OS — S4 41 mm Lua face prototype
 
-Target: standard Xiaomi Watch S4 41 mm (not S4 Sport), reported software version 3.2.76.
+This folder contains the first source-level UI prototype for the standard Xiaomi Watch S4 41 mm (not S4 Sport).
 
-## Scope of this first prototype
+## Included
 
-- Black terminal-style face, green monospace-like accents.
-- Clock and date.
-- Battery/status area only when a documented on-watch data source is confirmed.
-- Large START touch target.
-- No phone companion, Android bridge, or XMS dependency.
+- Black terminal-style screen with green accents.
+- Time display attempts to use Lua's standard `os.date`; if the runtime does not expose it, it displays `--:--`.
+- Battery is explicitly marked unavailable rather than fabricated.
+- START is a real LVGL clickable label. It only changes the on-screen status to confirm the touch event.
 
-## Upstream format findings
+## Compatibility status
 
-- m0tral's Lua watchface repository lists Mi Watch S4 and S4 Sport among Lua targets: https://github.com/m0tral/MiWatchLuaWatchfaces
-- The public repository currently has examples for MiWatchS3 and RedmiWatch4, but no S4-specific sample directory.
-- Its S3 sample uses a 336x480 project and DeviceType=11. Those values must NOT be copied to the 466x466 S4.
-- The Redmi Watch 4 touch sample demonstrates LVGL input events, but that is not proof of identical event behavior on S4 41 mm.
-- EasyFace's README explicitly includes Watch S4 in its newer-model support list and says to replace compiler files with the release archive: https://github.com/m0tral/EasyFace
+The upstream m0tral Lua watchface README lists S4 among supported Lua targets, and EasyFace lists S4 among Gen2 models. However, the public Lua examples do not include an S4-specific project file. The S3 sample's `DeviceType=11` and 336x480 dimensions are not copied here because they are not verified for S4 41 mm.
 
-## Current blockers (do not guess)
+Sources:
+- https://github.com/m0tral/MiWatchLuaWatchfaces
+- https://github.com/m0tral/EasyFace
+- https://github.com/m0tral/MiWatchEmulator
 
-1. Exact S4 41 mm EasyFace DeviceType and project dimensions need to be confirmed from an S4-native project/package.
-2. Actual S4 41 mm Lua runtime/API compatibility needs a harmless test on-device.
-3. START can initially be a UI/touch test only. It must not pretend to reboot.
-4. No verified S4 41 mm API for rebooting the watch or launching an app after boot has been found.
-5. Native ELF app support in other m0tral projects does not establish an S4 41 mm ABI or persistent autostart.
+## Build/install status
 
-## Acceptance checks
+**Source prototype only — not yet a verified installable watchface.**
 
-- Project opens and compiles in the S4-compatible EasyFace compiler.
-- Face installs using a documented, reversible method.
-- Clock renders correctly at 466x466.
-- Touch on START is detected on the actual S4 41 mm.
-- Device values are real, or visibly marked unavailable; never fabricated.
-- No system modification, firmware patch, boot script, or unverified binary is used.
+Before creating an EasyFace project/package, confirm the S4 41 mm DeviceType, compiler profile, and exact 466x466 layout expectations from an S4-compatible project or device metadata. Do not guess these values.
 
-## Next implementation step
+## Safety and scope
 
-Obtain an S4 41 mm stock/custom face project (or its non-sensitive metadata) to establish the correct DeviceType and dimensions. Then create the first installable Lua face and test touch behavior before adding terminal functions.
+START does not reboot the watch, execute shell commands, modify firmware, or launch another app. Reboot and post-boot autostart have no verified S4 41 mm API in this project. Existing main-branch Vela and Android files remain untouched.
