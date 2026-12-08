@@ -46,4 +46,4 @@ START does not reboot the watch, execute shell commands, modify firmware, or lau
 
 ## Validation plan
 
-See [the S4 41 mm validation plan](../../../docs/TERMINAL-WATCH-OS-TEST-PLAN.md). A branch-scoped GitHub Actions workflow was added at `.github/workflows/terminal-lua-check.yml` to parse the source with Lua 5.4 and check the documented data keys. This is a syntax/static check only; it is not a watchface build or a physical-device test.
+See [the S4 41 mm validation plan](../../docs/TERMINAL-WATCH-OS-TEST-PLAN.md). A branch-scoped GitHub Actions workflow was added at `.github/workflows/terminal-lua-check.yml` to parse the source with Lua 5.4 and check the documented data keys. This is a syntax/static check only; it is not a watchface build or a physical-device test.
