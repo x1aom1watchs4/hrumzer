@@ -22,7 +22,7 @@ These are documentation-level claims, not a physical-device test of firmware 3.2
 
 The branch contains `.github/workflows/terminal-lua-check.yml`. It installs Lua 5.4 and runs `luac5.4 -p` on the source, then checks that the expected dataman keys and subscription call remain present.
 
-This validates Lua syntax only. It does not emulate LVGL, validate Xiaomi's injected modules, compile a .face package, or prove S4 41 mm installability.
+This workflow passed on commit `2afd967c3d6b6fd25a4d30bb4158df384267049a` (run 48171404514). It validates Lua syntax and configured source checks only. It does not emulate LVGL, validate Xiaomi's injected modules, compile a .face package, or prove S4 41 mm installability. Run: https://github.com/x1aom1watchs4/hrumzer/actions/runs/48171404514
 
 ## Emulator validation
 
@@ -58,3 +58,11 @@ Only after a package has a verified 41 mm profile and has been built successfull
 ## Exit criteria for the next milestone
 
 The first milestone is complete only when the Lua source passes the syntax workflow, an S4 41 mm-specific package profile is identified from reliable evidence, and the face is physically installed and tested on the exact watch.
+
+
+## Latest profile/release check (2026-12-09)
+
+- Official EasyFace v4.51 is published and has a Gen2 compiler archive, but its release notes do not identify a 41 mm-specific face target: https://github.com/m0tral/EasyFace/releases/tag/v4.51
+- The current `watchs4-41/device.json` still marks the profile unverified, the face experimental, and `device_type: null`: https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/profiles/watchs4-41/device.json
+- The profile directory currently contains only `device.json`; no calibrated DeviceType or physical F1 result is available there.
+- Do not produce or install a guessed .face package. The missing 41 mm DeviceType remains the build blocker.
