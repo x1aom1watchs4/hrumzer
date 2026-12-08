@@ -113,3 +113,14 @@ Upstream source inspected:
 - https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/pack.mts
 - https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/README.md
 - https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/profiles/watchs4-41/device.json
+
+
+## Owner device configuration confirmed (2026-12-09)
+
+- Region: Global (owner-confirmed).
+- Model: Xiaomi Watch S4 41 mm.
+- Settings screen: Xiaomi HyperOS, system version 3.2.76 (photo-confirmed).
+- Full firmware build / native ABI: not visible in the supplied screen; do not infer it from 3.2.76.
+- Serial number: not required; do not request it.
+
+Onboarding uses the upstream new-device.mjs command with the existing watchs4-41 spec. It assigns the next available face ID digit automatically; no manual digit selection is needed. The generated calibration pages and F1 binary still need a writable workspace copy of the upstream kits and the pinned band10-toolkit dependency. No installable artifact has been produced or tested on the physical watch yet.
