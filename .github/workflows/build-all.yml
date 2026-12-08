@@ -74,8 +74,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p android/app/libs
-          curl --fail --location --retry 3 \\
-            https://raw.githubusercontent.com/open-vela/packages_apps/dev/wearable/interconnect_image_demo/android_program/libs/xms-wearable-lib_1.4_release.aar \\
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/open-vela/packages_apps/dev/wearable/interconnect_image_demo/android_program/libs/xms-wearable-lib_1.4_release.aar \
             --output android/app/libs/xms-wearable-lib_1.4_release.aar
           test -s android/app/libs/xms-wearable-lib_1.4_release.aar
       - name: Prepare Android APK signing from Vela certificate
@@ -89,7 +89,7 @@ jobs:
           printf '%s' "$SIGNING_PRIVATE_KEY" > android/signing/private.pem
           printf '%s' "$SIGNING_CERTIFICATE" > android/signing/certificate.pem
           PASSWORD="$(openssl rand -hex 24)"
-          openssl pkcs12 -export -inkey android/signing/private.pem -in android/signing/certificate.pem \\
+          openssl pkcs12 -export -inkey android/signing/private.pem -in android/signing/certificate.pem \
             -out android/signing/wristweb.p12 -name wristweb -passout "pass:$PASSWORD"
           echo "ANDROID_KEYSTORE=$GITHUB_WORKSPACE/android/signing/wristweb.p12" >> "$GITHUB_ENV"
           echo "ANDROID_KEYSTORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
