@@ -45,3 +45,22 @@ No firmware patching, boot modification, or unsupported reboot API is part of th
 The public LuaDevTemplate project describes the expected source layout (`watchface/fprj/<project>.fprj` plus `app/lua/main.lua`) and builds a `.face` file by invoking its bundled `watchface/tools/Compiler.exe` from a PowerShell script. Its sample `.fprj` contains `DeviceType="362"`, but neither the README nor the project metadata maps 362 to the S4 41 mm. The compiler is a Windows executable, so this is not yet a verified drop-in Linux/GitHub Actions build step.
 
 This gives us a plausible source-layout/compiler route, but not a safe target-specific package. A Windows runner and an unverified DeviceType would still produce an unverified face, so no such artifact is published from this audit.
+
+## Additional search pass
+
+A further GitHub code search on 2026-12-09 used the terms:
+- `S4 41mm DeviceType`
+- `Watch S4 41 mm face DeviceType`
+- `M2502W1 face compiler`
+
+No relevant code matches were returned. This is not proof that the value does not exist privately or in an unindexed repository; it means the current public evidence still does not justify choosing a number.
+
+## Release gate
+
+A distributable TERMINAL Lua face must not be labelled compatible with M2502W1 until:
+- a model-specific DeviceType is sourced from a reliable S4 41 mm project/firmware mapping, or
+- a reversible test on the physical device establishes the correct project metadata;
+- the compiler output is inspected to confirm that the repository's `native/terminal-face/app/lua/main.lua` was embedded;
+- the resulting face is tested on-device.
+
+The upstream F6 calibration artifact does not satisfy these gates.
