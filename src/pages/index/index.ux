@@ -222,7 +222,9 @@ export default {
     bridge: null,
     bridgeReady: false,
     pendingRequestId: '',
-    requestCounter: 0
+    requestCounter: 0,
+    responseMeta: null,
+    responseChunks: []
   },
 
   onReady() {
@@ -281,21 +283,48 @@ export default {
     if (typeof raw === 'string') {
       try { message = JSON.parse(raw) } catch (error) { return }
     }
-    if (!message || message.type !== 'response' || message.id !== this.pendingRequestId) return
-    this.loading = false
-    this.pendingRequestId = ''
-    if (message.error) {
-      this.status = 'Phone error'
-      this.pageText = String(message.error)
+    if (!message || !message.type) return
+
+    if (message.type === 'open_url' && message.url) {
+      this.address = String(message.url)
+      this.keyboardVisible = false
+      this.loadUrl(String(message.url), true)
       return
     }
-    var text = String(message.text || '')
-    this.currentUrl = String(message.url || '')
-    this.address = this.currentUrl
-    this.pageText = (message.title ? String(message.title) + '\\n' : '') +
-      this.currentUrl + '\\n\\n' + text.slice(0, 7000)
-    this.links = Array.isArray(message.links) ? message.links.slice(0, 12) : []
-    this.status = 'Phone search · ' + this.links.length + ' links'
+
+    if (message.id !== this.pendingRequestId) return
+    if (message.type === 'response_start') {
+      if (message.error) {
+        this.loading = false
+        this.pendingRequestId = ''
+        this.status = 'Phone error'
+        this.pageText = String(message.error)
+        return
+      }
+      this.responseMeta = message
+      this.responseChunks = []
+      this.links = Array.isArray(message.links) ? message.links.slice(0, 10) : []
+      this.currentUrl = String(message.url || '')
+      this.address = this.currentUrl
+      this.status = 'Phone loaded page · receiving text…'
+      return
+    }
+    if (message.type === 'response_chunk') {
+      this.responseChunks[message.index] = String(message.text || '')
+      this.status = 'Receiving page text · part ' + String(message.index + 1)
+      return
+    }
+    if (message.type === 'response_end') {
+      var text = this.responseChunks.join('')
+      var meta = this.responseMeta || {}
+      this.loading = false
+      this.pendingRequestId = ''
+      this.pageText = (meta.title ? String(meta.title) + '\\n' : '') +
+        this.currentUrl + '\\n\\n' + text.slice(0, 8500)
+      this.status = 'Phone bridge · ' + this.links.length + ' links'
+      this.responseChunks = []
+      this.responseMeta = null
+    }
   },
 
   requestThroughPhone(url) {
