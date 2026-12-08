@@ -215,3 +215,17 @@ https://www.mi.com/global/support/faq/details/KA-608032/
 The official GitHub Releases API confirms EasyFace v4.51 is published (2026-11-24) and includes `EasyFace_Gen2_CompilerV451.zip`. Its notes list Redmi Watch 6 improvements and generic fixes, not a 41 mm-specific profile. The EasyFace README lists Watch S4 as a Gen2 model, but does not distinguish 41 mm from 47 mm:
 https://github.com/m0tral/EasyFace/releases/tag/v4.51
 https://github.com/m0tral/EasyFace
+
+
+## F1 calibration packer source audit (2026-12-09)
+
+The upstream calibration kit was inspected beyond its README. In pack.mts, the generated wfDef.json contains the literal deviceType: 'xiaomi_band_10', but the same source comments that the native packed binary does not serialize the resolution or wfDef.deviceType; it uses fixed device flags. Treat that field as a toolkit placeholder, not a model mapping. This does not establish S4 compatibility: the upstream README explicitly says non-verified devices remain experimental until F1 is installed and photographed on the physical watch.
+
+The S4 41 mm spec still has face.id_digit: null. The upstream onboarding flow is tools/vela-calib/new-device.mjs watchs4-41; this assigns the unique face-ID digit before gen.py / build.sh. The kit is intended to be copied into a writable workspace before generation/build. Our repository has not run that onboarding/build flow and contains no generated F1 .bin artifact.
+
+Decision: keep F1 as a one-face, reversible experiment only. Do not claim a supported S4 Global profile, do not hand-edit the ID digit, and do not install if the standard custom-face manager rejects the package. A successful build alone is not a compatibility result.
+
+Source audit:
+- https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/pack.mts
+- https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/README.md
+- https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/profiles/watchs4-41/device.json
