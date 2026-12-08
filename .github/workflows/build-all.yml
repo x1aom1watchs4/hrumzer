@@ -70,17 +70,40 @@ jobs:
           packages: platform-tools
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Restore Xiaomi XMS Wearable SDK
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/libs
+          curl --fail --location --retry 3 \\
+            https://raw.githubusercontent.com/open-vela/packages_apps/dev/wearable/interconnect_image_demo/android_program/libs/xms-wearable-lib_1.4_release.aar \\
+            --output android/app/libs/xms-wearable-lib_1.4_release.aar
+          test -s android/app/libs/xms-wearable-lib_1.4_release.aar
+      - name: Prepare Android APK signing from Vela certificate
+        shell: bash
+        env:
+          SIGNING_PRIVATE_KEY: ${{ secrets.SIGNING_PRIVATE_KEY }}
+          SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+        run: |
+          set -euo pipefail
+          mkdir -p android/signing
+          printf '%s' "$SIGNING_PRIVATE_KEY" > android/signing/private.pem
+          printf '%s' "$SIGNING_CERTIFICATE" > android/signing/certificate.pem
+          PASSWORD="$(openssl rand -hex 24)"
+          openssl pkcs12 -export -inkey android/signing/private.pem -in android/signing/certificate.pem \\
+            -out android/signing/wristweb.p12 -name wristweb -passout "pass:$PASSWORD"
+          echo "ANDROID_KEYSTORE=$GITHUB_WORKSPACE/android/signing/wristweb.p12" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK
+      - name: Build signed APK
         working-directory: android
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon :app:assembleRelease
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: wrist-web-companion-material-you-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: wrist-web-companion-xms-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
