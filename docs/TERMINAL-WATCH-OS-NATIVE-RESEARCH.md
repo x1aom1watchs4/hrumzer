@@ -20,6 +20,20 @@ Relevant source examples inspected:
 
 Important qualification: the public sample tree inspected contains S3 and Redmi Watch 4 sample folders, but not a dedicated S4 41 mm sample folder. The README's model list is useful evidence of intended compatibility, not proof that every example or touch behavior works on every S4 41 mm firmware.
 
+### Exact S4 41 mm profile and face format
+
+A newer community device database was inspected: https://github.com/sohamashodiya/miband-dev
+
+It distinguishes:
+- `watchs4`: Xiaomi Watch S4 47 mm / S4 Sport, 466 x 466, face DeviceType 462.
+- `watchs4-41`: Xiaomi Watch S4 41 mm, also 466 x 466, but its face DeviceType is explicitly **unknown**.
+
+The dedicated `watchs4-41/device.json` marks the profile `verified: false`, the face status `experimental`, and `device_type: null`. It says the 41 mm screen specification is based on Xiaomi's product specs and AstroBox device listings, but has not yet been checked on a physical device. Therefore, do **not** copy DeviceType 462 from the 47 mm S4 into this project.
+
+The same database notes that its face packer produces experimental packages for devices other than its specifically verified targets until a first calibration face (F1) has been installed and photographed on the actual device. Its face-calibration kit supports 466 x 466 round layouts, but explicitly treats unphotographed models as experimental.
+
+A separate community project, https://github.com/hassan-xsf/band-face-pack, also lists a Watch S4 package at 466 x 466 as beta and says it has not been tested on a real watch. It uses DeviceType 462 for its generic `watchs4` target; that does not establish that the 41 mm variant accepts it.
+
 ### Native NuttX/LVGL applications
 
 Upstream: https://github.com/m0tral/MiWatchNativeApps
@@ -33,10 +47,6 @@ The documented supported targets are:
 The README explicitly says the module is loaded manually using `insmod` and is lost after reboot. It describes automatic loading after boot as a possible future firmware modification, not a feature already delivered.
 
 The inspected platform bindings contain Watch S3 and MB10 Pro targets, but no Watch S4 binding. Therefore the native-app source is a reference architecture only; it cannot safely be compiled for S4 by changing a model define.
-
-### S4 face package status
-
-A separate community project, https://github.com/hassan-xsf/band-face-pack, lists a Watch S4 package at 466 x 466 but labels it beta and says it has not been tested on a real watch. It also documents an Android/Gadgetbridge-based installation path and says the official Mi Fitness app cannot install those custom faces. This is not a validated installation path for this repository and does not establish support for the 41 mm variant.
 
 ## Architecture decision
 
@@ -69,4 +79,7 @@ No verified supported mechanism for a third-party face to launch a native applic
 - https://github.com/m0tral/EasyFace
 - https://github.com/m0tral/MiWatchNativeApps
 - https://github.com/hassan-xsf/band-face-pack
+- https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/KNOWN_DEVICES.md
+- https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/profiles/watchs4-41/device.json
+- https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/README.md
 - https://www.mi.com/global/support/faq/details/KA-608032/
