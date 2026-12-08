@@ -1,0 +1,41 @@
+# TERMINAL WATCH OS — S4 41 mm Lua DeviceType audit
+
+Date: 2026-12-09
+
+Target device:
+- Model family: Xiaomi Watch S4 41 mm
+- Model code: M2502W1
+- Region: Global
+- User-reported firmware: HyperOS 3.2.76
+- Display: 466 × 466, round
+
+## Result
+
+**The Lua watchface `DeviceType` for M2502W1 / S4 41 mm is not confirmed. Do not assign a numeric value yet.**
+
+The current experimental face profile deliberately records `face.device_type: null`. It also records `verified: false` and `face.status: experimental`.
+
+Source: [miband-dev S4 41 mm device profile](https://github.com/sohamashodiya/miband-dev/blob/4dfb09e5b99180f2d7dc6e870ed5da2c884db758/plugins/miband-dev/data/profiles/watchs4-41/device.json).
+
+## Evidence checked
+
+1. The miband-dev profile distinguishes `watchs4-41` from `watchs4` (47 mm / S4 Sport). The 41 mm profile has a 466 × 466 canvas but explicitly leaves `face.device_type` null. The generic 47 mm profile must not be used as a substitute.
+2. AstroBox maps model code `M2502W1` to device id `xmws441` (and legacy codename `o62`). These are AstroBox identifiers, not a Lua watchface `DeviceType`.
+3. m0tral's MiWatchLuaWatchfaces repository lists S4 among supported Lua watchface targets, but its public sample folders include S3 and Redmi Watch 4 examples; the S3 sample's `DeviceType="11"` is not an S4 value.
+4. FangAiden's LuaDevTemplate has a 466 × 466 `.fprj` example with `DeviceType="362"`. It is a generic development template and does not identify that number as S4 41 mm. Screen dimensions alone are insufficient to establish model compatibility.
+5. EasyFace's README lists Watch S4 in the newer-model family requiring files from the Gen2 release archive. It does not publish a 41 mm-specific `DeviceType` mapping.
+
+## Build pipeline finding
+
+The current workflow `.github/workflows/terminal-lua-face-experimental.yml` generates the upstream miband-dev F6 calibration face and packages that generated directory. It does **not** copy or package `native/terminal-face/app/lua/main.lua`. Therefore its artifact must remain labelled as an F6 calibration/runtime experiment, not as the polished TERMINAL interface.
+
+The current Lua source is a UI/data-binding prototype. It has not yet been compiled into a verified S4 41 mm face package or run on the physical watch.
+
+## Next safe engineering steps
+
+- Keep the numeric `DeviceType` unset until there is direct model-specific evidence.
+- Continue investigating a compiler/project path that accepts the repository's own Lua source without guessing the target model.
+- Add a dedicated build workflow only after its project metadata and output format are verified.
+- Keep the existing F1 calibration result and the old F6 artifact clearly separated from any future TERMINAL UI package.
+
+No firmware patching, boot modification, or unsupported reboot API is part of this work.
