@@ -1,28 +1,42 @@
 # TERMINAL WATCH OS — S4 41 mm Lua face prototype
 
-This folder contains the first source-level UI prototype for the standard Xiaomi Watch S4 41 mm (not S4 Sport).
+This folder contains a source-level UI and data-binding prototype for the standard Xiaomi Watch S4 41 mm (model family M2502W1; not S4 Sport).
 
 ## Included
 
-- Black terminal-style screen with green accents.
-- Time display attempts to use Lua's standard `os.date`; if the runtime does not expose it, it displays `--:--`.
-- Battery is explicitly marked unavailable rather than fabricated.
-- START is a real LVGL clickable label. It only changes the on-screen status to confirm the touch event.
+- Black terminal-style LVGL screen with green accents.
+- Real time, date (day/month), and battery subscriptions through the documented `dataman.subscribe(key, object, callback)` interface.
+- Q24.8 values are decoded by dividing by 256; the documented invalid sentinel is treated as unavailable.
+- The START label handles an LVGL click and reports the touch event. It does not reboot or launch an app.
+- If the dataman module or individual keys are unavailable, the UI leaves values as placeholders rather than fabricating data.
+
+## Data keys used
+
+- `timeHour`
+- `timeMinute`
+- `dateDay`
+- `dateMonth`
+- `systemStatusBattery`
+
+The community API documentation lists these keys and marks Xiaomi Watch S4 41 mm as supported for the dataman module. Actual delivery of each key still needs to be tested on the physical watch and exact firmware.
 
 ## Compatibility status
 
-The upstream m0tral Lua watchface README lists S4 among supported Lua targets, and EasyFace lists S4 among Gen2 models. However, the public Lua examples do not include an S4-specific project file. The S3 sample's `DeviceType=11` and 336x480 dimensions are not copied here because they are not verified for S4 41 mm.
+The upstream m0tral Lua watchface README lists S4 among supported Lua targets, and EasyFace lists S4 among Gen2 models. However, the public Lua examples do not include an S4 41 mm-specific project file. The S3 sample's `DeviceType=11` and 336x480 dimensions are not copied here because they are not verified for S4 41 mm.
 
 Sources:
 - https://github.com/m0tral/MiWatchLuaWatchfaces
 - https://github.com/m0tral/EasyFace
-- https://github.com/m0tral/MiWatchEmulator
+- https://docs.b4qaq.cn/docs/vela/LUA/capabilities/dataman/
+- https://docs.b4qaq.cn/docs/vela/LUA/guides/miwear-native/
 
 ## Build/install status
 
 **Source prototype only — not yet a verified installable watchface.**
 
-Before creating an EasyFace project/package, confirm the S4 41 mm DeviceType, compiler profile, and exact 466x466 layout expectations from an S4-compatible project or device metadata. Do not guess these values.
+Before creating an EasyFace project/package, confirm the S4 41 mm DeviceType, compiler profile, and exact 466x466 layout expectations from an S4 41 mm project or physical device metadata. Do not guess these values.
+
+EasyFace currently documents S4 as a Gen2 target. Its emulator README describes an S3-sized emulator as compatible with S1/S2/S4, which is useful for an initial visual syntax check but does not prove S4 41 mm firmware compatibility.
 
 ## Safety and scope
 
