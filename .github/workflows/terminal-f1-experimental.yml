@@ -1,6 +1,10 @@
 name: TERMINAL WATCH OS - experimental F1
 
 on:
+  push:
+    branches: [terminal-watch-os-native]
+    paths:
+      - ".github/workflows/terminal-f1-experimental.yml"
   workflow_dispatch:
     inputs:
       build_f1:
