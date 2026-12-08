@@ -1,0 +1,567 @@
+<template>
+  <div class="page">
+    <div class="header">
+      <text class="brand">WRIST WEB</text>
+      <text class="radio">BT 5.4</text>
+    </div>
+
+    <div class="address-box" onclick="showKeyboard">
+      <text class="address">{{address || 'Tap here to enter a search or URL'}}</text>
+    </div>
+
+    <div class="toolbar">
+      <input class="tool-button" type="button" value="KEYS" onclick="showKeyboard" />
+      <input class="tool-button go-button" type="button" value="GO / SEARCH" onclick="doSearch" />
+      <input class="tool-button" type="button" value="BACK" onclick="goBack" />
+      <input class="tool-button" type="button" value="NEXT" onclick="goForward" />
+    </div>
+
+    <div if="{{keyboardVisible}}" class="keyboard">
+      <text class="keyboard-hint">TYPE A SEARCH OR WEBSITE</text>
+      <div class="key-row">
+        <text class="key" onclick="appendKey('1')">1</text>
+        <text class="key" onclick="appendKey('2')">2</text>
+        <text class="key" onclick="appendKey('3')">3</text>
+        <text class="key" onclick="appendKey('4')">4</text>
+        <text class="key" onclick="appendKey('5')">5</text>
+        <text class="key" onclick="appendKey('6')">6</text>
+        <text class="key" onclick="appendKey('7')">7</text>
+        <text class="key" onclick="appendKey('8')">8</text>
+        <text class="key" onclick="appendKey('9')">9</text>
+        <text class="key" onclick="appendKey('0')">0</text>
+      </div>
+      <div class="key-row">
+        <text class="key" onclick="appendKey('q')">q</text>
+        <text class="key" onclick="appendKey('w')">w</text>
+        <text class="key" onclick="appendKey('e')">e</text>
+        <text class="key" onclick="appendKey('r')">r</text>
+        <text class="key" onclick="appendKey('t')">t</text>
+        <text class="key" onclick="appendKey('y')">y</text>
+        <text class="key" onclick="appendKey('u')">u</text>
+        <text class="key" onclick="appendKey('i')">i</text>
+        <text class="key" onclick="appendKey('o')">o</text>
+        <text class="key" onclick="appendKey('p')">p</text>
+      </div>
+      <div class="key-row middle-row">
+        <text class="key" onclick="appendKey('a')">a</text>
+        <text class="key" onclick="appendKey('s')">s</text>
+        <text class="key" onclick="appendKey('d')">d</text>
+        <text class="key" onclick="appendKey('f')">f</text>
+        <text class="key" onclick="appendKey('g')">g</text>
+        <text class="key" onclick="appendKey('h')">h</text>
+        <text class="key" onclick="appendKey('j')">j</text>
+        <text class="key" onclick="appendKey('k')">k</text>
+        <text class="key" onclick="appendKey('l')">l</text>
+      </div>
+      <div class="key-row">
+        <text class="key" onclick="appendKey('z')">z</text>
+        <text class="key" onclick="appendKey('x')">x</text>
+        <text class="key" onclick="appendKey('c')">c</text>
+        <text class="key" onclick="appendKey('v')">v</text>
+        <text class="key" onclick="appendKey('b')">b</text>
+        <text class="key" onclick="appendKey('n')">n</text>
+        <text class="key" onclick="appendKey('m')">m</text>
+        <text class="key special-key" onclick="deleteKey">DEL</text>
+      </div>
+      <div class="key-row">
+        <text class="key special-key space-key" onclick="appendKey(' ')">SPACE</text>
+        <text class="key" onclick="appendKey('.')">.</text>
+        <text class="key" onclick="appendKey('/')">/</text>
+        <text class="key" onclick="appendKey(':')">:</text>
+        <text class="key" onclick="appendKey('-')">-</text>
+        <text class="key special-key" onclick="clearAddress">CLR</text>
+      </div>
+      <input class="done-button" type="button" value="DONE — GO / SEARCH" onclick="doSearch" />
+    </div>
+
+    <div if="{{!keyboardVisible}}" class="reader-panel">
+      <text class="status">{{status}}</text>
+      <scroll class="reader" scroll-y="true" bounces="true">
+        <text class="page-text">{{pageText}}</text>
+        <list class="link-list">
+          <list-item for="{{links}}" class="link-item" onclick="openLink($item.url)">
+            <text class="link-title">{{ $item.title }}</text>
+            <text class="link-url">{{ $item.url }}</text>
+          </list-item>
+        </list>
+      </scroll>
+      <text class="footer">TEXT MODE · PAGES WITH JAVASCRIPT MAY NOT WORK</text>
+    </div>
+  </div>
+</template>
+
+<script>
+import fetch from '@system.fetch'
+
+function trimText(value) {
+  return String(value || '').replace(/^\s+|\s+$/g, '')
+}
+
+function decodeHtml(value) {
+  return String(value || '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&#(\d+);/g, function (match, number) {
+      var code = parseInt(number, 10)
+      return code > 0 && code < 65536 ? String.fromCharCode(code) : ' '
+    })
+    .replace(/&#x([0-9a-f]+);/gi, function (match, number) {
+      var code = parseInt(number, 16)
+      return code > 0 && code < 65536 ? String.fromCharCode(code) : ' '
+    })
+    .replace(/&amp;/gi, '&')
+}
+
+function htmlToText(html) {
+  var content = String(html || '')
+  content = content.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+  content = content.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+  content = content.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, ' ')
+  content = content.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, ' ')
+  content = content.replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, ' ')
+  content = content.replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, ' ')
+  content = content.replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/section|\/article|\/tr|\/blockquote)[^>]*>/gi, '\n')
+  content = content.replace(/<[^>]*>/g, ' ')
+  content = decodeHtml(content)
+  content = content.replace(/[ \t\f\v]+/g, ' ')
+  content = content.replace(/ *\n */g, '\n')
+  content = content.replace(/\n{3,}/g, '\n\n')
+  return trimText(content)
+}
+
+function getPageTitle(html) {
+  var match = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(String(html || ''))
+  return match ? htmlToText(match[1]).slice(0, 100) : ''
+}
+
+function getOrigin(url) {
+  var match = /^(https?:\/\/[^\/?#]+)/i.exec(String(url || ''))
+  return match ? match[1] : ''
+}
+
+function absoluteLink(href, baseUrl) {
+  var value = decodeHtml(trimText(href))
+  if (!value || value.charAt(0) === '#' || /^javascript:/i.test(value) || /^mailto:/i.test(value)) {
+    return ''
+  }
+
+  if (/^https?:\/\//i.test(value)) {
+    return value
+  }
+  if (value.indexOf('//') === 0) {
+    return 'https:' + value
+  }
+
+  var origin = getOrigin(baseUrl)
+  if (value.charAt(0) === '/') {
+    return origin ? origin + value : ''
+  }
+  return origin ? origin + '/' + value : ''
+}
+
+function extractLinks(html, baseUrl) {
+  var source = String(html || '')
+  var pattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi
+  var results = []
+  var seen = {}
+  var isGoogleSearch = /(^|\.)google\.[^/]+\/search/i.test(baseUrl)
+  var match
+
+  while ((match = pattern.exec(source)) && results.length < 12) {
+    var hrefMatch = /href\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(match[1])
+    if (!hrefMatch) {
+      continue
+    }
+
+    var href = hrefMatch[1] || hrefMatch[2] || hrefMatch[3] || ''
+    var redirectMatch = /[?&](?:q|url)=([^&]+)/i.exec(href)
+    if (redirectMatch && (href.indexOf('/url?') === 0 || href.indexOf('google.') >= 0)) {
+      try {
+        href = decodeURIComponent(redirectMatch[1].replace(/\+/g, '%20'))
+      } catch (error) {
+        href = redirectMatch[1]
+      }
+    }
+
+    var url = absoluteLink(href, baseUrl)
+    var title = htmlToText(match[2])
+    if (!url || title.length < 2 || seen[url]) {
+      continue
+    }
+    if (isGoogleSearch && /(^|\.)google\.[^/]+\//i.test(url)) {
+      continue
+    }
+
+    seen[url] = true
+    results.push({
+      title: title.slice(0, 70),
+      url: url.slice(0, 250)
+    })
+  }
+  return results
+}
+
+export default {
+  private: {
+    address: '',
+    currentUrl: '',
+    status: 'Ready · tap the address field to type',
+    pageText: 'Welcome to Wrist Web. Tap the address field, enter a search or website, then press GO / SEARCH. Google searches and text-only page reading use the Vela system network interface.',
+    links: [],
+    keyboardVisible: false,
+    loading: false,
+    history: [],
+    historyIndex: -1
+  },
+
+  showKeyboard() {
+    this.keyboardVisible = true
+    this.status = 'Keyboard ready'
+  },
+
+  appendKey(value) {
+    if (this.address.length < 160) {
+      this.address = this.address + value
+    }
+  },
+
+  deleteKey() {
+    this.address = this.address.slice(0, -1)
+  },
+
+  clearAddress() {
+    this.address = ''
+  },
+
+  doSearch() {
+    var raw = trimText(this.address)
+    if (!raw) {
+      this.status = 'Enter a search or website first'
+      this.keyboardVisible = true
+      return
+    }
+
+    var target = ''
+    if (/^https?:\/\//i.test(raw)) {
+      target = raw
+    } else if (/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?::[0-9]+)?(\/.*)?$/i.test(raw)) {
+      target = 'https://' + raw
+    } else {
+      target = 'https://www.google.com/search?gbv=1&q=' + encodeURIComponent(raw) + '&num=8'
+    }
+
+    this.keyboardVisible = false
+    this.loadUrl(target, true)
+  },
+
+  openLink(url) {
+    if (!/^https?:\/\//i.test(String(url || ''))) {
+      this.status = 'Only HTTP and HTTPS links are supported'
+      return
+    }
+    this.address = url
+    this.keyboardVisible = false
+    this.loadUrl(url, true)
+  },
+
+  loadUrl(url, addToHistory) {
+    if (this.loading) {
+      this.status = 'A request is already running'
+      return
+    }
+
+    var page = this
+    page.loading = true
+    page.status = 'Loading ' + url.slice(0, 48)
+    page.links = []
+
+    fetch.fetch({
+      url: url,
+      method: 'GET',
+      responseType: 'text',
+      header: {
+        'Accept': 'text/html, text/plain, application/xhtml+xml;q=0.9, */*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9,ru;q=0.8',
+        'User-Agent': 'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36'
+      },
+      success: function (response) {
+        var code = response && response.code ? response.code : 0
+        var html = response && typeof response.data === 'string' ? response.data : ''
+
+        if (code >= 400) {
+          page.status = 'HTTP ' + code + ' · server returned an error'
+          page.pageText = 'The website returned HTTP ' + code + '. Try another address or search query.'
+          page.currentUrl = url
+          page.address = url
+          return
+        }
+
+        if (!html) {
+          page.status = 'Empty response'
+          page.pageText = 'The server did not return readable text. This can happen on JavaScript-only pages.'
+          page.currentUrl = url
+          page.address = url
+          return
+        }
+
+        var title = getPageTitle(html)
+        var bodyText = htmlToText(html)
+        if (!bodyText) {
+          bodyText = 'No readable page text was found. The website may require JavaScript.'
+        }
+
+        page.links = extractLinks(html, url)
+        page.pageText = (title ? title + '\n' : '') + url + '\n\n' + bodyText.slice(0, 5000)
+        page.currentUrl = url
+        page.address = url
+        page.status = 'HTTP ' + (code || 'OK') + ' · ' + page.links.length + ' links found'
+
+        if (addToHistory) {
+          var nextHistory = page.history.slice(0, page.historyIndex + 1)
+          nextHistory.push(url)
+          if (nextHistory.length > 20) {
+            nextHistory.shift()
+          }
+          page.history = nextHistory
+          page.historyIndex = nextHistory.length - 1
+        }
+      },
+      fail: function (error, code) {
+        page.status = 'Network error · ' + String(code || '')
+        page.pageText = 'Could not load this page. Check that the watch is connected to the phone and that the system network path is available.\n\n' + String(error || '')
+      },
+      complete: function () {
+        page.loading = false
+      }
+    })
+  },
+
+  goBack() {
+    if (this.loading || this.historyIndex <= 0) {
+      this.status = 'No previous page'
+      return
+    }
+    this.historyIndex = this.historyIndex - 1
+    this.keyboardVisible = false
+    this.loadUrl(this.history[this.historyIndex], false)
+  },
+
+  goForward() {
+    if (this.loading || this.historyIndex < 0 || this.historyIndex >= this.history.length - 1) {
+      this.status = 'No next page'
+      return
+    }
+    this.historyIndex = this.historyIndex + 1
+    this.keyboardVisible = false
+    this.loadUrl(this.history[this.historyIndex], false)
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 466px;
+  height: 466px;
+  flex-direction: column;
+  padding-left: 34px;
+  padding-right: 34px;
+  padding-top: 24px;
+  padding-bottom: 22px;
+  background-color: #080d18;
+}
+
+.header {
+  width: 100%;
+  height: 34px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  color: #f3f6ff;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.radio {
+  color: #75d6ba;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.address-box {
+  width: 100%;
+  height: 42px;
+  padding-left: 12px;
+  padding-right: 12px;
+  justify-content: center;
+  background-color: #17243a;
+  border-radius: 12px;
+  border-width: 1px;
+  border-color: #344967;
+}
+
+.address {
+  width: 100%;
+  color: #ffffff;
+  font-size: 16px;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+
+.toolbar {
+  width: 100%;
+  height: 43px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tool-button {
+  width: 82px;
+  height: 34px;
+  color: #f3f6ff;
+  background-color: #263b58;
+  font-size: 13px;
+  border-radius: 9px;
+}
+
+.go-button {
+  width: 126px;
+  background-color: #176f63;
+  font-weight: bold;
+}
+
+.reader-panel {
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.status {
+  height: 27px;
+  color: #8eb6d9;
+  font-size: 13px;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+
+.reader {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background-color: #101a2a;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.page-text {
+  color: #e7edf7;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.link-list {
+  width: 100%;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+.link-item {
+  width: 100%;
+  min-height: 54px;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-bottom-width: 1px;
+  border-bottom-color: #2a3a50;
+}
+
+.link-title {
+  color: #79c7ff;
+  font-size: 15px;
+  lines: 2;
+  text-overflow: ellipsis;
+}
+
+.link-url {
+  color: #8fa4bd;
+  font-size: 11px;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+
+.footer {
+  height: 23px;
+  color: #73869e;
+  font-size: 10px;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+}
+
+.keyboard {
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: space-around;
+}
+
+.keyboard-hint {
+  height: 22px;
+  color: #9fb3ca;
+  font-size: 12px;
+  text-align: center;
+}
+
+.key-row {
+  width: 100%;
+  height: 39px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+.key {
+  flex: 1;
+  height: 35px;
+  margin-left: 2px;
+  margin-right: 2px;
+  color: #f4f7ff;
+  background-color: #253953;
+  border-radius: 7px;
+  font-size: 16px;
+  text-align: center;
+  text-align-vertical: center;
+}
+
+.middle-row {
+  padding-left: 15px;
+  padding-right: 15px;
+}
+
+.special-key {
+  color: #ffffff;
+  background-color: #365676;
+  font-size: 12px;
+}
+
+.space-key {
+  flex: 2;
+}
+
+.done-button {
+  width: 100%;
+  height: 39px;
+  color: #ffffff;
+  background-color: #16725f;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: bold;
+}
+</style>
