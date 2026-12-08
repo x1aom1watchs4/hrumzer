@@ -5,6 +5,7 @@ on:
     branches: [terminal-watch-os-native]
     paths:
       - ".github/workflows/terminal-f1-experimental.yml"
+      - "docs/TERMINAL-WATCH-OS-TEST-PLAN.md"
   workflow_dispatch:
     inputs:
       build_f1:
