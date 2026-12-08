@@ -142,3 +142,20 @@ References:
 - https://docs.b4qaq.cn/docs/vela/LUA/guides/miwear-native/
 - https://github.com/m0tral/EasyFace/releases
 - https://github.com/m0tral/EasyFace
+
+ 
+## Lua project-template investigation
+
+The community LuaDevTemplate provides a useful Vela/AIoT IDE workflow and a project skeleton with:
+- `watchface/fprj/<project>.fprj`
+- `watchface/fprj/app/lua/main.lua`
+- `watchface.config.json`
+- a `.face` output under `bin/`
+
+Its sample `.fprj` uses `DeviceType="362"` with a 466×466 Lua widget. This is generic template metadata and is **not** evidence that 362 is the S4 41 mm DeviceType. The template's sample watchface ID is also not to be reused; its README says to generate a fresh ID with its task. Because the S4 41 mm profile still reports `device_type: null`, no guessed .fprj was added to this branch.
+
+Template source: https://github.com/FangAiden/LuaDevTemplate
+
+A branch-scoped Lua 5.4 syntax workflow was added at `.github/workflows/terminal-lua-check.yml`. It performs syntax parsing and checks the expected dataman keys; it cannot validate LVGL runtime behavior or generate an installable S4 face. No run result was visible at the time of this update, so the workflow is configured but its execution is not claimed as passed.
+
+The manual validation sequence is documented in [TERMINAL-WATCH-OS-TEST-PLAN.md](TERMINAL-WATCH-OS-TEST-PLAN.md).
