@@ -30,6 +30,8 @@ It distinguishes:
 
 The dedicated `watchs4-41/device.json` marks the profile `verified: false`, the face status `experimental`, and `device_type: null`. It says the 41 mm screen specification is based on Xiaomi's product specs and AstroBox device listings, but has not yet been checked on a physical device. Therefore, do **not** copy DeviceType 462 from the 47 mm S4 into this project.
 
+AstroBox's current `devices_v2.json` maps the exact product code `M2502W1` to device id `xmws441`, name Xiaomi Watch S4 41mm, chip family `bes`, and `fetch: true`. Its older `devices.json5` maps the same product code to the legacy codename `o62`. This is useful evidence for identifying the device in the Vela/AstroBox ecosystem, but it is **not** a watch-face DeviceType and must not be substituted for the unknown face identifier.
+
 The same database notes that its face packer produces experimental packages for devices other than its specifically verified targets until a first calibration face (F1) has been installed and photographed on the actual device. Its face-calibration kit supports 466 x 466 round layouts, but explicitly treats unphotographed models as experimental.
 
 A separate community project, https://github.com/hassan-xsf/band-face-pack, also lists a Watch S4 package at 466 x 466 as beta and says it has not been tested on a real watch. It uses DeviceType 462 for its generic `watchs4` target; that does not establish that the 41 mm variant accepts it.
@@ -81,5 +83,7 @@ No verified supported mechanism for a third-party face to launch a native applic
 - https://github.com/hassan-xsf/band-face-pack
 - https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/KNOWN_DEVICES.md
 - https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/profiles/watchs4-41/device.json
+- https://github.com/AstralSightStudios/AstroBox-Repo/blob/main/devices_v2.json
+- https://github.com/AstralSightStudios/AstroBox-Repo/blob/main/devices.json5
 - https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/README.md
 - https://www.mi.com/global/support/faq/details/KA-608032/
