@@ -96,3 +96,20 @@ This artifact is a community calibration `.bin`, not an EasyFace `.face` file an
 - Verify F1 installation and geometry on the physical 41 mm watch.
 - Verify Lua execution, dataman delivery, and touch callbacks independently.
 - No reboot, native ELF, or post-boot autostart until a documented S4 Global API and recovery path are established.
+
+
+## Correction: what the F1 packer does and does not prove (2026-12-09)
+
+A source inspection of upstream `pack.mts` found an important distinction:
+
+- It creates a `wfDef.json` with `deviceType: 'xiaomi_band_10'` as a toolkit-internal placeholder.
+- Its own source comment states that the packed binary does not serialize the resolution or device type from `wfDef`; the packer uses fixed device flags (`0x800`). Therefore this placeholder is not evidence that the S4 is being identified as a Band 10, and it is not an S4 DeviceType.
+- The upstream calibration README still classifies every non-verified target as experimental and requires installing F1 alone and photographing it on the actual device. A successful build is not proof of acceptance or correct rendering.
+- The `watchs4-41` profile has `face.id_digit: null`; the kit requires onboarding with `tools/vela-calib/new-device.mjs watchs4-41` to assign a unique digit before generation. The kit is designed to be copied into a writable workspace; its source checkout is read-only in the plugin workflow.
+
+Accordingly, the F1 route is a *controlled experimental test*, not a confirmed Global S4 installation path. Do not manually edit the ID digit, substitute the 47 mm profile, or change firmware. Build F1 only from the onboarded `watchs4-41` spec, attempt one normal install, and stop if rejected. No F1 binary has been built or tested by this repository yet.
+
+Upstream source inspected:
+- https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/pack.mts
+- https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/README.md
+- https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/profiles/watchs4-41/device.json
