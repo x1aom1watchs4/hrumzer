@@ -6,7 +6,7 @@ import android.os.Looper
 import com.xiaomi.xms.wearable.Wearable
 import com.xiaomi.xms.wearable.auth.Permission
 import com.xiaomi.xms.wearable.message.MessageApi
-import com.xiaomi.xms.wearable.message.MessageEvent
+import com.xiaomi.xms.wearable.message.OnMessageReceivedListener
 import com.xiaomi.xms.wearable.node.Node
 import org.json.JSONObject
 import org.jsoup.Jsoup
@@ -30,9 +30,9 @@ class WearableBridge(context: Context) {
 
     private val messageApi by lazy { Wearable.getMessageApi(appContext) }
 
-    private val messageListener = MessageApi.MessageListener { event: MessageEvent ->
-        val raw = String(event.data, StandardCharsets.UTF_8)
-        io.execute { handleRequest(event.sourceNodeId, raw) }
+    private val messageListener = OnMessageReceivedListener { nodeId: String, message: ByteArray ->
+        val raw = String(message, StandardCharsets.UTF_8)
+        io.execute { handleRequest(nodeId, raw) }
     }
 
     fun connect(onStatus: (String) -> Unit) {
@@ -128,7 +128,7 @@ class WearableBridge(context: Context) {
     private fun registerListenerAndLaunch(node: Node) {
         try {
             if (!listenerRegistered) {
-                messageApi.addListener(messageListener)
+                messageApi.addListener(node.id, messageListener)
                     .addOnSuccessListener { listenerRegistered = true }
                     .addOnFailureListener { error ->
                         postStatus("Не удалось включить приём сообщений XMS: " + (error.message ?: "ошибка"))
@@ -212,7 +212,7 @@ class WearableBridge(context: Context) {
 
     fun close() {
         try {
-            if (listenerRegistered) messageApi.removeListener(messageListener)
+            if (listenerRegistered) connectedNode?.let { messageApi.removeListener(it.id) }
         } catch (_: Throwable) { }
         listenerRegistered = false
         io.shutdownNow()
