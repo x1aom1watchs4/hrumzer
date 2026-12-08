@@ -76,6 +76,7 @@
 
     <div if="{{!keyboardVisible}}" class="reader-panel">
       <text class="status">{{status}}</text>
+      <input class="diagnostic-button" type="button" value="NETWORK DIAGNOSTIC" onclick="runNetworkDiagnostic" />
       <scroll class="reader" scroll-y="true" bounces="true">
         <text class="page-text">{{pageText}}</text>
         <list class="link-list">
@@ -221,6 +222,59 @@ export default {
 
   onReady() {
     this.refreshNetworkType()
+    var page = this
+    network.subscribe({
+      callback: function (data) {
+        page.networkType = data && data.type ? data.type : 'unknown'
+        if (!page.loading) {
+          page.status = 'Network changed · ' + page.networkType
+        }
+      },
+      fail: function (error, code) {
+        page.status = 'Network monitor error ' + String(code || 'unknown') + ' · ' + String(error || '')
+      }
+    })
+  },
+
+  runNetworkDiagnostic() {
+    if (this.loading) {
+      this.status = 'A request is already running'
+      return
+    }
+
+    var page = this
+    page.loading = true
+    page.status = 'Diagnostic · checking network'
+    page.pageText = 'Checking Vela network information and the documented example request...'
+    network.getType({
+      success: function (data) {
+        page.networkType = data && data.type ? data.type : 'unknown'
+        page.status = 'Diagnostic · network ' + page.networkType
+        page.pageText = 'network.getType: ' + page.networkType + '\n\nTesting the exact HTTP example URL from Xiaomi Vela fetch documentation: http://www.example.com'
+        fetch.fetch({
+          url: 'http://www.example.com',
+          responseType: 'text',
+          success: function (response) {
+            var code = response && response.code ? response.code : 'unknown'
+            var body = response && typeof response.data === 'string' ? response.data : ''
+            page.status = 'Diagnostic · request succeeded'
+            page.pageText = 'network.getType: ' + page.networkType + '\n\nfetch.fetch: SUCCESS\nHTTP code: ' + code + '\nResponse length: ' + body.length + ' characters\n\nThis confirms the watch app can reach an HTTP server.'
+          },
+          fail: function (error, code) {
+            page.status = 'Diagnostic failed · ' + String(code || 'unknown') + ' · ' + page.networkType
+            page.pageText = 'network.getType: ' + page.networkType + '\n\nfetch.fetch: FAILED\nError code: ' + String(code || 'unknown') + '\nError details: ' + String(error || 'No error details') + '\n\nTest URL: http://www.example.com\n\nThe URL and request format match Xiaomi Vela documentation. This result points to a runtime/network transport problem rather than page parsing.'
+          },
+          complete: function () {
+            page.loading = false
+          }
+        })
+      },
+      fail: function (error, code) {
+        page.status = 'Network API failed · ' + String(code || 'unknown')
+        page.pageText = 'network.getType: FAILED\nError code: ' + String(code || 'unknown') + '\nError details: ' + String(error || 'No error details') + '\n\nThe Vela network information API did not return a network type.'
+        page.loading = false
+      }
+    })
   },
 
   refreshNetworkType() {
@@ -470,6 +524,16 @@ export default {
   flex: 1;
   min-height: 0;
   flex-direction: column;
+}
+
+.diagnostic-button {
+  width: 100%;
+  height: 30px;
+  margin-bottom: 5px;
+  color: #ffffff;
+  background-color: #365676;
+  font-size: 12px;
+  border-radius: 8px;
 }
 
 .status {
