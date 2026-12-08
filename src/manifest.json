@@ -13,6 +13,9 @@
     },
     {
       "name": "system.network"
+    },
+    {
+      "name": "system.interconnect"
     }
   ],
   "config": {
