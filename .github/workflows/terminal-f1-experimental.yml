@@ -65,7 +65,7 @@ jobs:
           sed -i "s#/System/Library/Fonts/Supplemental/Arial Bold.ttf#/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf#" tools/face-calib/gen.py
           git clone https://github.com/utsabfdahal/band10-toolkit.git vendor/band10-toolkit
           git -C vendor/band10-toolkit checkout 549abf5046ce207327ca82fdc20b0320c27a3830
-          git -C vendor/band10-toolkit apply vendor/patches/band10-toolkit.patch
+          git -C vendor/band10-toolkit apply "$GITHUB_WORKSPACE/vendor/patches/band10-toolkit.patch"
           cd vendor/band10-toolkit
           npm install --no-audit --no-fund
           cd ../..
