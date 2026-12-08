@@ -66,3 +66,33 @@ The first milestone is complete only when the Lua source passes the syntax workf
 - The current `watchs4-41/device.json` still marks the profile unverified, the face experimental, and `device_type: null`: https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/data/profiles/watchs4-41/device.json
 - The profile directory currently contains only `device.json`; no calibrated DeviceType or physical F1 result is available there.
 - Do not produce or install a guessed .face package. The missing 41 mm DeviceType remains the build blocker.
+
+
+## Global S4 41 mm — next hardware-validation path
+
+Target confirmed by user: Global Xiaomi Watch S4 41 mm; firmware reported as 3.2.76 (full build string not yet recorded). AstroBox maps model code M2502W1 to `xmws441` on the BES chip family. Xiaomi's Global product page confirms 466 × 466, 1.32-inch, 352 PPI:
+- https://github.com/AstralSightStudios/AstroBox-Repo/blob/main/devices_v2.json
+- https://www.mi.com/global/product/xiaomi-watch-s4-41mm/
+
+### F1 calibration can be tested without guessing DeviceType
+
+The miband-dev profile for `watchs4-41` specifies `builder: pack.mts`, with unknown DeviceType and unassigned face-ID digit. Its onboarding script assigns the unique ID digit. The calibration kit's `pack.mts` source says the packed binary contains no resolution/device field, so it can produce an experimental round-screen F1 even while DeviceType is unknown. This does **not** make it verified: the kit explicitly requires F1 to be installed and photographed on the exact watch.
+
+Upstream kit and instructions:
+https://github.com/sohamashodiya/miband-dev/tree/main/plugins/miband-dev/tools/face-calib
+
+Safe order:
+1. Generate F1 only for `watchs4-41` and assign its face-ID digit using the kit's onboarding script.
+2. Build the experimental calibration binary using `pack.mts`.
+3. Attempt one normal/reversible custom-face install. If the watch rejects it, stop; do not try other model IDs or alter firmware.
+4. If it displays, photograph F1 straight-on with the ruler and barcode fully visible. Use that result to validate the 466 px round geometry.
+5. Only after F1 is accepted should we build and test Lua-layer calibration (F6), then adapt the terminal UI.
+
+This artifact is a community calibration `.bin`, not an EasyFace `.face` file and not the final OS. Runtime remains on-watch; a temporary install/validation path may involve an external face manager.
+
+### Remaining checks
+
+- Record the complete Global firmware/build string from About device; the short user-reported `3.2.76` is not enough to identify ABI or native module compatibility.
+- Verify F1 installation and geometry on the physical 41 mm watch.
+- Verify Lua execution, dataman delivery, and touch callbacks independently.
+- No reboot, native ELF, or post-boot autostart until a documented S4 Global API and recovery path are established.
