@@ -116,3 +116,29 @@ References:
 - https://docs.b4qaq.cn/docs/vela/LUA/guides/miwear-native/
 - https://github.com/m0tral/EasyFace/releases
 - https://github.com/m0tral/MiWatchEmulator
+
+
+## Dataman API verification and prototype correction
+
+The detailed dataman page was opened and checked directly: https://docs.b4qaq.cn/docs/vela/LUA/capabilities/dataman/ . It documents:
+- `dataman.subscribe(key, obj, callback)` with callback signature `function(obj, value)`.
+- Q24.8 numeric values: decode with integer division by 256.
+- `2147483647` as the invalid-value sentinel.
+- Primary key list includes `timeHour`, `timeMinute`, `dateDay`, `dateMonth`, and `systemStatusBattery`.
+- `dataman.pause(token)` and `dataman.resume(token)` are available, but page lifecycle hook names were not established for this Lua face entrypoint; this prototype does not invent lifecycle hooks.
+
+The module guide separately marks `dataman` available on Xiaomi Watch S4 41 mm: https://docs.b4qaq.cn/docs/vela/LUA/guides/miwear-native/ .
+
+The Lua prototype was corrected so each key is subscribed against its corresponding LVGL label. It now distinguishes successful subscription registration from actual valid data delivery: the status line counts distinct keys that have invoked a callback with a valid value. It reports API registration errors rather than displaying a misleading generic "SUBSCRIBED" state.
+
+### EasyFace release evidence
+
+The official GitHub Releases page currently renders v4.23 as its latest visible release and notes that S4 support was added as a draft in v4.18. A third-party repository mirror reports a v4.51 release dated 2026-11-24, but the official release page does not corroborate that tag in the current rendered listing. Therefore use the official release archive as source of truth and do not claim v4.51 is an official published release based only on the mirror.
+
+The EasyFace README lists Watch S4 in the group requiring Gen2 compiler files, but it does not distinguish 41 mm from 47 mm. This confirms the generation-level packaging path only, not the 41 mm DeviceType.
+
+References:
+- https://docs.b4qaq.cn/docs/vela/LUA/capabilities/dataman/
+- https://docs.b4qaq.cn/docs/vela/LUA/guides/miwear-native/
+- https://github.com/m0tral/EasyFace/releases
+- https://github.com/m0tral/EasyFace
