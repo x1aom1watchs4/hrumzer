@@ -87,3 +87,32 @@ No verified supported mechanism for a third-party face to launch a native applic
 - https://github.com/AstralSightStudios/AstroBox-Repo/blob/main/devices.json5
 - https://github.com/sohamashodiya/miband-dev/blob/main/plugins/miband-dev/tools/face-calib/README.md
 - https://www.mi.com/global/support/faq/details/KA-608032/
+
+
+## Newly verified Lua data-binding interface
+
+A community Vela API reference was inspected at https://docs.b4qaq.cn/docs/vela/LUA/capabilities/dataman/ and https://docs.b4qaq.cn/docs/vela/LUA/guides/miwear-native/.
+
+The documented host-injected modules include `dataman` and `topic`; the module availability table explicitly marks `dataman` and `topic` available on Xiaomi Watch S4 41 mm. The dataman API is:
+
+```lua
+local dataman = require("dataman")
+local token = dataman.subscribe("timeHour", labelObject, function(obj, value)
+    local hour = value // 256
+    obj:set { text = tostring(hour) }
+end)
+```
+
+The callback receives `(object, value)`. Most numeric values use Q24.8 fixed-point encoding and must be divided by 256; `2147483647` is documented as an invalid sentinel. The primary known-key table includes `timeHour`, `timeMinute`, `dateDay`, `dateMonth`, and `systemStatusBattery`. The expanded community key list includes `dateYear`, but that year key is supplemental rather than part of the primary confirmed-key table, so the first prototype deliberately uses only day/month.
+
+A source-only implementation was added to `native/terminal-face/app/lua/main.lua`: it subscribes to hour, minute, day, month, and battery; leaves placeholders if a key does not produce valid data; and retains subscription tokens. This code has **not** been run on the physical watch or compiled into an installable face. The API documentation is community-maintained, so physical verification remains required.
+
+### Updated EasyFace/emulator finding
+
+The current EasyFace repository README lists Watch S4 among Gen2 models that require replacing compiler files from a release archive. The latest release page surfaced v4.23, while a repository mirror reports a newer v4.51 release; use the official GitHub Releases page to confirm the actual current asset before installing. The MiWatchEmulator README says its S3 environment is compatible with S1/S2/S4, but that is not proof of exact 41 mm firmware behavior.
+
+References:
+- https://docs.b4qaq.cn/docs/vela/LUA/capabilities/dataman/
+- https://docs.b4qaq.cn/docs/vela/LUA/guides/miwear-native/
+- https://github.com/m0tral/EasyFace/releases
+- https://github.com/m0tral/MiWatchEmulator
