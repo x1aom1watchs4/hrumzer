@@ -94,6 +94,7 @@
 <script>
 import fetch from '@system.fetch'
 import network from '@system.network'
+import interconnect from '@system.interconnect'
 
 function trimText(value) {
   return String(value || '').replace(/^\s+|\s+$/g, '')
@@ -217,11 +218,16 @@ export default {
     loading: false,
     history: [],
     historyIndex: -1,
-    networkType: 'checking'
+    networkType: 'checking',
+    bridge: null,
+    bridgeReady: false,
+    pendingRequestId: '',
+    requestCounter: 0
   },
 
   onReady() {
     this.refreshNetworkType()
+    this.initPhoneBridge()
     var page = this
     network.subscribe({
       callback: function (data) {
@@ -234,6 +240,94 @@ export default {
         page.status = 'Network monitor error ' + String(code || 'unknown') + ' · ' + String(error || '')
       }
     })
+  },
+
+  initPhoneBridge() {
+    var page = this
+    try {
+      page.bridge = interconnect.instance()
+      page.bridge.onopen = function () {
+        page.bridgeReady = true
+        page.status = 'Phone bridge connected'
+      }
+      page.bridge.onclose = function (data) {
+        page.bridgeReady = false
+        page.status = 'Phone bridge disconnected · ' + String(data && data.code || '')
+      }
+      page.bridge.onerror = function (data) {
+        page.bridgeReady = false
+        page.status = 'Phone bridge error · ' + String(data && data.code || '')
+      }
+      page.bridge.onmessage = function (event) {
+        page.handlePhoneMessage(event && event.data)
+      }
+      page.bridge.getReadyState({
+        success: function (data) {
+          page.bridgeReady = !!(data && data.status === 1)
+          if (page.bridgeReady && !page.loading) page.status = 'Phone bridge ready'
+        },
+        fail: function () {
+          page.bridgeReady = false
+        }
+      })
+    } catch (error) {
+      page.bridgeReady = false
+      page.status = 'Phone bridge unavailable'
+    }
+  },
+
+  handlePhoneMessage(raw) {
+    var message = raw
+    if (typeof raw === 'string') {
+      try { message = JSON.parse(raw) } catch (error) { return }
+    }
+    if (!message || message.type !== 'response' || message.id !== this.pendingRequestId) return
+    this.loading = false
+    this.pendingRequestId = ''
+    if (message.error) {
+      this.status = 'Phone error'
+      this.pageText = String(message.error)
+      return
+    }
+    var text = String(message.text || '')
+    this.currentUrl = String(message.url || '')
+    this.address = this.currentUrl
+    this.pageText = (message.title ? String(message.title) + '\\n' : '') +
+      this.currentUrl + '\\n\\n' + text.slice(0, 7000)
+    this.links = Array.isArray(message.links) ? message.links.slice(0, 12) : []
+    this.status = 'Phone search · ' + this.links.length + ' links'
+  },
+
+  requestThroughPhone(url) {
+    if (!this.bridge) {
+      this.initPhoneBridge()
+    }
+    var page = this
+    var requestId = 'ww-' + String(Date.now()) + '-' + String(++page.requestCounter)
+    page.pendingRequestId = requestId
+    page.loading = true
+    page.status = 'Searching with phone…'
+    page.pageText = 'Waiting for the Android companion to fetch this page.'
+    page.links = []
+    try {
+      page.bridge.send({
+        data: { type: 'request', id: requestId, url: url },
+        success: function () {
+          page.status = 'Request sent · waiting for phone'
+        },
+        fail: function (error, code) {
+          page.loading = false
+          page.pendingRequestId = ''
+          page.status = 'Phone bridge send failed · ' + String(code || '')
+          page.pageText = String(error || 'Could not send request to the Android companion.')
+        }
+      })
+    } catch (error) {
+      page.loading = false
+      page.pendingRequestId = ''
+      page.status = 'Phone bridge unavailable'
+      page.pageText = 'Install and open the Wrist Web Android companion, then reconnect Mi Fitness.'
+    }
   },
 
   runNetworkDiagnostic() {
@@ -352,6 +446,17 @@ export default {
     }
 
     var page = this
+    if (page.bridgeReady) {
+      page.requestThroughPhone(url)
+      if (addToHistory) {
+        var bridgeHistory = page.history.slice(0, page.historyIndex + 1)
+        bridgeHistory.push(url)
+        if (bridgeHistory.length > 20) bridgeHistory.shift()
+        page.history = bridgeHistory
+        page.historyIndex = bridgeHistory.length - 1
+      }
+      return
+    }
     page.loading = true
     page.status = 'Loading · network: ' + page.networkType
     page.links = []
@@ -454,7 +559,7 @@ export default {
   padding-right: 34px;
   padding-top: 24px;
   padding-bottom: 22px;
-  background-color: #080d18;
+  background-color: #f8fafd;
 }
 
 .header {
@@ -466,13 +571,13 @@ export default {
 }
 
 .brand {
-  color: #f3f6ff;
+  color: #202124;
   font-size: 19px;
   font-weight: bold;
 }
 
 .radio {
-  color: #75d6ba;
+  color: #1a73e8;
   font-size: 15px;
   font-weight: bold;
 }
@@ -483,10 +588,10 @@ export default {
   padding-left: 12px;
   padding-right: 12px;
   justify-content: center;
-  background-color: #17243a;
+  background-color: #202124;
   border-radius: 12px;
   border-width: 1px;
-  border-color: #344967;
+  border-color: #dadce0;
 }
 
 .address {
@@ -509,14 +614,14 @@ export default {
   width: 82px;
   height: 34px;
   color: #f3f6ff;
-  background-color: #263b58;
+  background-color: #e8f0fe;
   font-size: 13px;
   border-radius: 9px;
 }
 
 .go-button {
   width: 126px;
-  background-color: #176f63;
+  background-color: #1a73e8;
   font-weight: bold;
 }
 
@@ -548,13 +653,13 @@ export default {
   flex: 1;
   min-height: 0;
   width: 100%;
-  background-color: #101a2a;
+  background-color: #ffffff;
   border-radius: 10px;
   padding: 12px;
 }
 
 .page-text {
-  color: #e7edf7;
+  color: #202124;
   font-size: 16px;
   line-height: 1.35;
 }
@@ -573,18 +678,18 @@ export default {
   padding-top: 6px;
   padding-bottom: 6px;
   border-bottom-width: 1px;
-  border-bottom-color: #2a3a50;
+  border-bottom-color: #dadce0;
 }
 
 .link-title {
-  color: #79c7ff;
+  color: #1a73e8;
   font-size: 15px;
   lines: 2;
   text-overflow: ellipsis;
 }
 
 .link-url {
-  color: #8fa4bd;
+  color: #5f6368;
   font-size: 11px;
   lines: 1;
   text-overflow: ellipsis;
