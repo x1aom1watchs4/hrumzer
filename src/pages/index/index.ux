@@ -92,6 +92,7 @@
 
 <script>
 import fetch from '@system.fetch'
+import network from '@system.network'
 
 function trimText(value) {
   return String(value || '').replace(/^\s+|\s+$/g, '')
@@ -214,7 +215,30 @@ export default {
     keyboardVisible: false,
     loading: false,
     history: [],
-    historyIndex: -1
+    historyIndex: -1,
+    networkType: 'checking'
+  },
+
+  onReady() {
+    this.refreshNetworkType()
+  },
+
+  refreshNetworkType() {
+    var page = this
+    network.getType({
+      success: function (data) {
+        page.networkType = data && data.type ? data.type : 'unknown'
+        if (!page.loading) {
+          page.status = 'Ready · network: ' + page.networkType
+        }
+      },
+      fail: function () {
+        page.networkType = 'unknown'
+        if (!page.loading) {
+          page.status = 'Network information unavailable'
+        }
+      }
+    })
   },
 
   showKeyboard() {
@@ -275,7 +299,7 @@ export default {
 
     var page = this
     page.loading = true
-    page.status = 'Loading ' + url.slice(0, 48)
+    page.status = 'Loading · network: ' + page.networkType
     page.links = []
 
     fetch.fetch({
@@ -330,8 +354,20 @@ export default {
         }
       },
       fail: function (error, code) {
-        page.status = 'Network error · ' + String(code || '')
-        page.pageText = 'Could not load this page. Check that the watch is connected to the phone and that the system network path is available.\n\n' + String(error || '')
+        var errorCode = String(code || 'unknown')
+        var errorMessage = String(error || 'No error details provided')
+        page.status = 'Network error ' + errorCode + ' · ' + page.networkType
+        page.pageText = 'Could not load this page.\\n\\nError code: ' + errorCode + '\\nError details: ' + errorMessage + '\\nDetected network: ' + page.networkType + '\\n\\nCheck that Mi Fitness is connected and the Android phone has internet access. Then try again.'
+        network.getType({
+          success: function (data) {
+            page.networkType = data && data.type ? data.type : 'unknown'
+            page.status = 'Network error ' + errorCode + ' · ' + page.networkType
+            page.pageText = 'Could not load this page.\\n\\nError code: ' + errorCode + '\\nError details: ' + errorMessage + '\\nDetected network: ' + page.networkType + '\\n\\nCheck that Mi Fitness is connected and the Android phone has internet access. Then try again.'
+          },
+          fail: function () {
+            page.networkType = 'unknown'
+          }
+        })
       },
       complete: function () {
         page.loading = false
