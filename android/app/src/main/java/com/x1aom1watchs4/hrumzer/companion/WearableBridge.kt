@@ -30,9 +30,10 @@ class WearableBridge(context: Context) {
 
     private val messageApi by lazy { Wearable.getMessageApi(appContext) }
 
-    private val messageListener = OnMessageReceivedListener { nodeId: String, message: ByteArray ->
+    private val messageListener = OnMessageReceivedListener { _, message ->
         val raw = String(message, StandardCharsets.UTF_8)
-        io.execute { handleRequest(nodeId, raw) }
+        val sourceNodeId = connectedNode?.id ?: return@OnMessageReceivedListener
+        io.execute { handleRequest(sourceNodeId, raw) }
     }
 
     fun connect(onStatus: (String) -> Unit) {
