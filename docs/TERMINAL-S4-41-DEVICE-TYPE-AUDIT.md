@@ -39,3 +39,9 @@ The current Lua source is a UI/data-binding prototype. It has not yet been compi
 - Keep the existing F1 calibration result and the old F6 artifact clearly separated from any future TERMINAL UI package.
 
 No firmware patching, boot modification, or unsupported reboot API is part of this work.
+
+## Compiler path checked
+
+The public LuaDevTemplate project describes the expected source layout (`watchface/fprj/<project>.fprj` plus `app/lua/main.lua`) and builds a `.face` file by invoking its bundled `watchface/tools/Compiler.exe` from a PowerShell script. Its sample `.fprj` contains `DeviceType="362"`, but neither the README nor the project metadata maps 362 to the S4 41 mm. The compiler is a Windows executable, so this is not yet a verified drop-in Linux/GitHub Actions build step.
+
+This gives us a plausible source-layout/compiler route, but not a safe target-specific package. A Windows runner and an unverified DeviceType would still produce an unverified face, so no such artifact is published from this audit.
