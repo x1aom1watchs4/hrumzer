@@ -1,0 +1,102 @@
+name: TERMINAL WATCH OS - experimental Lua F6
+
+on:
+  push:
+    branches: [terminal-watch-os-native]
+    paths:
+      - ".github/workflows/terminal-lua-face-experimental.yml"
+      - "docs/TERMINAL-WATCH-OS-TEST-PLAN.md"
+  workflow_dispatch:
+    inputs:
+      build_f6:
+        description: Generate and package only the F6 Lua calibration face
+        required: true
+        default: "true"
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-f1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout TERMINAL WATCH OS branch
+        uses: actions/checkout@v4
+        with:
+          ref: terminal-watch-os-native
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install calibration dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install numpy pillow
+
+      - name: Fetch pinned miband-dev calibration kit
+        env:
+          UPSTREAM_SHA: 4dfb09e5b99180f2d7dc6e870ed5da2c884db758
+        run: |
+          git clone https://github.com/sohamashodiya/miband-dev.git /tmp/miband-dev
+          git -C /tmp/miband-dev checkout "$UPSTREAM_SHA"
+          test -f /tmp/miband-dev/plugins/miband-dev/.claude-plugin/plugin.json
+          mkdir -p tools vendor
+          cp -R /tmp/miband-dev/plugins/miband-dev/data tools/plugin-defaults
+          cp -R /tmp/miband-dev/plugins/miband-dev/tools/vela-calib tools/vela-calib
+          cp -R /tmp/miband-dev/plugins/miband-dev/tools/face-calib tools/face-calib
+          cp -R /tmp/miband-dev/plugins/miband-dev/vendor/patches vendor/patches
+          cp -R /tmp/miband-dev/plugins/miband-dev/skills/new-project/templates/faces-package.json faces-package.json
+
+      - name: Prepare writable workspace and toolchain
+        run: |
+          mkdir -p devices faces vendor
+          cp faces-package.json faces/package.json
+          sed -i "s#/System/Library/Fonts/Supplemental/Arial Bold.ttf#/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf#" tools/face-calib/gen.py
+          git clone https://github.com/utsabfdahal/band10-toolkit.git vendor/band10-toolkit
+          git -C vendor/band10-toolkit checkout 549abf5046ce207327ca82fdc20b0320c27a3830
+          git -C vendor/band10-toolkit apply "$GITHUB_WORKSPACE/vendor/patches/band10-toolkit.patch"
+          cd vendor/band10-toolkit
+          npm install --no-audit --no-fund
+          cd ../..
+
+      - name: Install Vela calibration kit dependencies
+        run: |
+          cd tools/vela-calib
+          npm install --no-audit --no-fund
+
+      - name: Onboard S4 41 mm and generate calibration faces
+        run: |
+          node tools/vela-calib/new-device.mjs watchs4-41
+          test -f devices/watchs4-41/device.json
+          test -f tools/face-calib/layouts/watchs4-41.json
+          python tools/face-calib/gen.py watchs4-41
+
+      - name: Package F6 Lua only
+        run: |
+          F6_DIR="$(find tools/face-calib/faces/watchs4-41 -maxdepth 1 -type d -name 'f6-*' | head -n 1)"
+          test -n "$F6_DIR"
+          test -f "$F6_DIR/manifest.json"
+          mkdir -p artifacts
+          vendor/band10-toolkit/node_modules/.bin/tsx tools/face-calib/pack.mts "$F6_DIR"
+          find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -exec cp {} artifacts/ \;
+          test -n "$(find artifacts -maxdepth 1 -type f -name '*.bin' -print -quit)"
+          cp devices/watchs4-41/device.json artifacts/
+
+      - name: Upload experimental Lua F6 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: terminal-watch-os-s4-41-global-f6-experimental
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 14
