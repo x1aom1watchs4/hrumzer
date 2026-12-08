@@ -1,6 +1,7 @@
 package com.x1aom1watchs4.hrumzer.companion
 
 import android.content.Context
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import com.xiaomi.xms.wearable.Wearable
@@ -226,10 +227,16 @@ private object JSONArrayBuilder {
         val seen = HashSet<String>()
         doc.select("a[href]").forEach { link ->
             if (result.length() >= 18) return@forEach
-            val url = link.absUrl("href")
+            val href = link.attr("href").trim()
+            val redirect = if (href.startsWith("/url?") || href.contains("google.")) {
+                val parsed = Uri.parse(href)
+                parsed.getQueryParameter("q") ?: parsed.getQueryParameter("url")
+            } else null
+            val url = redirect ?: link.absUrl("href")
             val title = link.text().trim()
-            if ((url.startsWith("https://") || url.startsWith("http://")) &&
-                title.length >= 2 && seen.add(url)) {
+            val isWebUrl = url.startsWith("https://") || url.startsWith("http://")
+            val isSearchInternal = Uri.parse(url).host?.contains("google.") == true
+            if (isWebUrl && !isSearchInternal && title.length >= 2 && seen.add(url)) {
                 val parentText = link.parent()?.text()?.trim().orEmpty()
                 val snippet = parentText.removePrefix(title).trim().take(180)
                 result.put(JSONObject()
