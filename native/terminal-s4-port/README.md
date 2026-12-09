@@ -9,6 +9,8 @@ The complete m0tral reference is pinned as a Git submodule at `../m0tral-nativea
 - [x] Preserve the working Lua watchface as the existing safe entry point.
 - [x] Pin the complete upstream m0tral project without claiming its S3/MB10 binaries support O63.
 - [x] Add CI that checks out the submodule recursively and verifies the upstream source/license.
+- [x] Select Watch S3 as the closest native-app donor based on round 466×466 display, BES family and existing m0tral NuttX/LVGL app implementation (see PORT-SELECTION.md).
+- [x] Implement and host-test a firmware-independent TERMINAL registration flow in o63/terminal_registration.c.
 - [ ] Identify the exact firmware build fingerprint and CPU/ELF ABI from a trustworthy device/firmware report.
 - [ ] Verify the O63 NuttX module loader and relocation behavior.
 - [ ] Verify O63 LVGL version and UI-thread dispatch mechanism.
@@ -18,6 +20,10 @@ The complete m0tral reference is pinned as a Git submodule at `../m0tral-nativea
 - [ ] Register a minimal TERMINAL app and verify it appears in the launcher.
 - [ ] Verify a supported, documented post-boot extension mechanism for this exact firmware.
 - [ ] Only then evaluate persistent startup registration and a one-time install notification.
+
+## Registration core
+
+The new O63 folder contains a portable registration state machine and host tests. It captures the intended order: check app ID, install, refresh launcher, then post the install notification. It deliberately delegates all firmware-specific work to a future O63 adapter. It is not yet a watch-loadable ELF and does not register anything on the watch. The app ID and ABI adapter must be verified before target integration.
 
 ## Autostart status
 
