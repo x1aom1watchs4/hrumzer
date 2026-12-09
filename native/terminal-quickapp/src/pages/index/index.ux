@@ -1,0 +1,82 @@
+<template>
+  <div class="page">
+    <text class="top-label">ПРИЛОЖЕНИЕ</text>
+    <div class="center-area">
+      <div class="start-button" onclick="startTerminal">
+        <text class="start-label">{{ buttonLabel }}</text>
+      </div>
+      <text class="status">{{ status }}</text>
+    </div>
+    <text class="bottom-label">Поддерживаемая версия</text>
+  </div>
+</template>
+
+<script>
+export default {
+  private: {
+    buttonLabel: "START",
+    status: ""
+  },
+  startTerminal() {
+    this.buttonLabel = "OK"
+    this.status = "TERMINAL запущен"
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #000000;
+  padding-top: 30px;
+  padding-bottom: 24px;
+}
+
+.top-label {
+  color: #ffffff;
+  font-size: 16px;
+  text-align: center;
+}
+
+.center-area {
+  flex: 1;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.start-button {
+  width: 132px;
+  height: 132px;
+  border-radius: 66px;
+  border-width: 2px;
+  border-color: #ffffff;
+  background-color: #000000;
+  align-items: center;
+  justify-content: center;
+}
+
+.start-label {
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.status {
+  color: #ffffff;
+  font-size: 12px;
+  margin-top: 14px;
+  text-align: center;
+}
+
+.bottom-label {
+  color: #ffffff;
+  font-size: 12px;
+  text-align: center;
+}
+</style>
