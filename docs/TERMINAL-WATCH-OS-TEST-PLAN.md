@@ -155,3 +155,6 @@ Sources:
 The EasyFace v4.51 release contains a Gen2 compiler archive, but release notes do not mention O63/41 mm. The compiler release does not resolve the missing device profile. Full audit: [TERMINAL-S4-41-EASYFACE-PORT-AUDIT.md](TERMINAL-S4-41-EASYFACE-PORT-AUDIT.md).
 
 Decision: keep `watchs4-41.face.device_type` unresolved. TERMINAL Lua source remains syntax-checked; the old F6 artifact is calibration-only and does not contain the latest polished UI. No generic 462 package is being generated for this target.
+
+
+- 2026-12-09: F6 experimental packaging now injects `native/terminal-face/app/lua/main.lua` into the generated F6 project, removes the calibration overlay widgets, and builds a minimal black face preview with a prominent START control. This remains an experimental S4 41 mm package; START is touch-test only and no reboot/app launch is implemented.
