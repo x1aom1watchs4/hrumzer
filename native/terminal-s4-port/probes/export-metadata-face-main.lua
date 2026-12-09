@@ -42,6 +42,21 @@ local function describe_export(module_name, key, value)
         return "  " .. key .. ": function"
     elseif kind == "string" or kind == "number" or kind == "boolean" then
         return "  " .. key .. ": " .. kind .. "=" .. short(value, 22)
+    elseif kind == "table" then
+        local nested = {}
+        local nested_key = nil
+        while true do
+            nested_key = next(value, nested_key)
+            if nested_key == nil then break end
+            if type(nested_key) == "string" then
+                nested[#nested + 1] = nested_key .. ":" .. type(value[nested_key])
+            end
+        end
+        table.sort(nested)
+        local shown = {}
+        for i = 1, math.min(#nested, 7) do shown[#shown + 1] = nested[i] end
+        local suffix = #nested > 7 and ", …" or ""
+        return "  " .. key .. ": table {" .. table.concat(shown, ", ") .. suffix .. "}"
     end
     return "  " .. key .. ": " .. kind
 end
