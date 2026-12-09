@@ -41,5 +41,5 @@ jobs:
         run: |
           set -euo pipefail
           test -f native/terminal-s4-port/README.md
-          grep -q 'not verified' native/terminal-s4-port/README.md
+          grep -q 'Not implemented' native/terminal-s4-port/README.md
           echo "Reference checkout is valid. No O63 native binary is produced by this safety/readiness workflow."
