@@ -15,6 +15,7 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 - [x] Audit the public m0tral HyperOS app samples and WatchSDK; neither currently exposes the classic-S4 Groq implementation or an O63 native ABI.
 - [x] Keep Watch S3 as the primary **public native-module source-code donor** because the Groq implementation itself is not present in the public repositories inspected; see PORT-SELECTION.md.
 - [x] Implement and host-test a firmware-independent TERMINAL registration flow in o63/terminal_registration.c.
+- [x] Refactor registration to dispatch Package Manager/UI operations through a platform UI-thread scheduler, following the m0tral S3 LVGL-timer pattern; see [S3-REFERENCE-PORT-MAP.md](S3-REFERENCE-PORT-MAP.md).
 - [x] Expand host tests to cover lookup/install failures, launcher/notification partial failures, invalid inputs, idempotency, and reboot ordering.
 - [x] Record target identity and explicit evidence gaps in O63-FACTS-AND-NEXT-TEST.md.
 - [x] Audit the Lua START/shell-command precedent, distinguish persistent Emoji Fix from reboot-volatile native modules, and document reboot gates in START-REBOOT-RESEARCH.md.
@@ -51,7 +52,7 @@ See [O63-ABI-EVIDENCE-MATRIX.md](o63/O63-ABI-EVIDENCE-MATRIX.md) for the separat
 
 ## Registration core
 
-The O63 folder contains a portable registration state machine and host tests. It captures and host-tests the intended order: check app ID → install/register → refresh launcher → post the install notification → reboot. Reboot is never called for an already-registered app or after a partial failure. All firmware-specific work remains delegated to a future O63 adapter. This is not yet a watch-loadable ELF and does not register anything on the watch. The app ID and ABI adapter must be verified before target integration. The host test uses a dummy app ID solely for test assertions; it is not a real or safe app ID for the watch.
+The O63 folder contains a portable registration state machine and host tests. It captures and host-tests the intended order: schedule on UI thread → check app ID → install/register → refresh launcher → post the install notification → reboot. Tests cover both immediate and deferred UI dispatch. Reboot is never called for an already-registered app or after a partial failure. All firmware-specific work remains delegated to a future O63 adapter. This is not yet a watch-loadable ELF and does not register anything on the watch. The app ID and ABI adapter must be verified before target integration. The host test uses a dummy app ID solely for test assertions; it is not a real or safe app ID for the watch.
 
 ## Autostart status
 
