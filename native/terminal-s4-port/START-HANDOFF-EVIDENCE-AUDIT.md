@@ -33,7 +33,20 @@ Sources:
 - https://t.me/s/mi_watch_news/269
 - https://t.me/s/mi_watch_news?before=303
 
-### 3. m0tral's native app project confirms the architecture boundary
+### 3. Emulator assessment: useful for UI, not yet proof of the S4 installer path
+
+The public MiWatchEmulator README describes a Windows 10/11 emulator and says its S3-based system is compatible with S1, S2, and S4. It documents watchface deployment via EasyFace/ADB and screenshots through the virtual framebuffer. This could support a future visual/touch test of the existing START face.
+
+However, the latest published v1.0 release asset explicitly lists only Xiaomi Watch S3, Redmi Watch 4, and Redmi Watch 5. The release ZIP is 733,139,307 bytes (about 699 MiB). The published release notes do not identify a distinct S4 41 mm / O63 firmware image. Thus README compatibility wording is not enough to claim that O63 installation, app-manager APIs, or reboot behavior are emulated faithfully.
+
+No emulator instance was launched in this environment, and no START interaction was executed. This is a source/release assessment, not a passing emulator test. The next valid emulator experiment would be limited to rendering/touch behavior and read-only inspection; it cannot certify real O63 app registration.
+
+Sources:
+- https://github.com/m0tral/MiWatchEmulator
+- https://github.com/m0tral/MiWatchEmulator/releases/tag/v1.0
+- https://github.com/m0tral/EasyFace
+
+### 4. m0tral's native app project confirms the architecture boundary
 
 The native-app README describes NuttX + LVGL native ELF modules, while Lua is used by watchfaces and AiotJS/QuickJS by Xiaomi third-party apps. The project lists Watch S3 and Smart Band 10 Pro as implemented hardware targets; it does not list O63/S4 41 mm as a supported native target.
 
@@ -43,7 +56,7 @@ Sources:
 - https://github.com/m0tral/MiWatchNativeApps
 - https://github.com/m0tral/MiWatchNativeApps/blob/7d04483df61849128c0512b89af45fa597c3d398/WatchS3/watchs3_app.c
 
-### 4. Phone-side O63 app installation is a separate route
+### 5. Phone-side O63 app installation is a separate route
 
 The OronBox audit confirms a third-party-app BLE installation protocol for the exact M2502W1/O63 device entry. It is initiated from the phone and does not establish a watchface-to-phone command channel. It cannot be silently substituted for the required watchface-only START flow.
 
