@@ -1,0 +1,59 @@
+# TERMINAL WATCH OS — native S4 41 mm port
+
+Target: Xiaomi Watch S4 41 mm, M2502W1 / O63, 466×466.
+Owner-reported software: HyperOS 3.2.76; Mi Fitness region Russia; update reported on 2026-06-01.
+The Mi Fitness region is not proof of the watch firmware's internal region/channel. Exact firmware fingerprint remains unknown.
+
+The complete m0tral native-module reference is pinned as a Git submodule at `../m0tral-nativeapps`. Its source and MIT license are kept intact; see `.gitmodules` and `docs/M0TRAL-NATIVEAPPS-PORT.md`.
+
+## Port status
+
+- [x] Preserve the working Lua watchface as the existing safe entry point.
+- [x] Pin the complete upstream m0tral native-module project without claiming its S3/MB10 binaries support O63.
+- [x] Add CI that checks out the submodule recursively and verifies the upstream source/license.
+- [x] Record m0tral's native Groq app support for classic Xiaomi Watch S4 (Global 5.4.2 / China 3.201.79) as a platform precedent; see GROQ-S4-REFERENCE.md.
+- [x] Audit the public m0tral HyperOS app samples and WatchSDK; neither currently exposes the classic-S4 Groq implementation or an O63 native ABI.
+- [x] Keep Watch S3 as the primary **public native-module source-code donor** because the Groq implementation itself is not present in the public repositories inspected; see PORT-SELECTION.md.
+- [x] Implement and host-test a firmware-independent TERMINAL registration flow in o63/terminal_registration.c.
+- [x] Expand host tests to cover lookup/install failures, launcher/notification partial failures, invalid inputs, and idempotent registration.
+- [x] Record target identity and explicit evidence gaps in O63-FACTS-AND-NEXT-TEST.md.
+- [x] Audit the Lua START/shell-command precedent, distinguish persistent Emoji Fix from reboot-volatile native modules, and document reboot gates in START-REBOOT-RESEARCH.md.
+- [x] Add a separate evidence-vs-inference audit of the Emoji Fix carrier mechanism in EMOJI-FIX-MECHANISM-AUDIT.md.
+- [x] Add a read-only Lua module availability probe based on the published S4 41 mm Vela compatibility table; see [probes/README.md](probes/README.md).
+- [ ] Run the probe on the actual watch and record the results without changing system state.
+- [ ] Identify the exact firmware build fingerprint and CPU/ELF ABI from a trustworthy device/firmware report.
+- [ ] Verify the O63 NuttX module loader and relocation behavior.
+- [ ] Verify O63 LVGL version and UI-thread dispatch mechanism.
+- [ ] Verify Package Manager app/page ABI and launcher registration.
+- [ ] Verify the system notification API and payload.
+- [ ] Build and test a harmless native diagnostic module.
+- [ ] Register a minimal TERMINAL app and verify it appears in the launcher.
+- [ ] Verify a supported, documented post-boot extension mechanism for this exact firmware.
+- [ ] Only then evaluate persistent startup registration and a one-time install notification.
+
+## START and reboot research
+
+See [START-REBOOT-RESEARCH.md](START-REBOOT-RESEARCH.md) and [EMOJI-FIX-MECHANISM-AUDIT.md](EMOJI-FIX-MECHANISM-AUDIT.md) for the source audit. Key distinction: m0tral's S4 41 mm Emoji Fix is reported to persist after a watchface-triggered reboot, while the public native Calculator module is explicitly lost after reboot. Neither mechanism provides a verified O63 implementation for TERMINAL. No automatic reboot or startup modification has been added.
+
+## Registration core
+
+The O63 folder contains a portable registration state machine and host tests. It captures the intended order: check app ID, install, refresh launcher, then post the install notification. It deliberately delegates all firmware-specific work to a future O63 adapter. It is not yet a watch-loadable ELF and does not register anything on the watch. The app ID and ABI adapter must be verified before target integration. The host test uses a dummy app ID solely for test assertions; it is not a real or safe app ID for the watch.
+
+## Autostart status
+
+**Not implemented.** The upstream native-module examples load modules manually; app registration alone does not make a module persistent. No verified O63/HyperOS 3.2.76 startup hook or supported third-party autostart registration has been established.
+
+This port deliberately does not install boot scripts, replace startup components, or trigger a reboot. A guessed startup hook could leave the watch unable to start normally or make recovery difficult. The existing watchface and its rollback path remain unchanged.
+
+## Porting rules
+
+- Never reuse Watch S3 or MB10 Pro firmware addresses on O63.
+- Never infer app/page structures from model names, screen dimensions, or another firmware.
+- Keep unknown ABI bindings unavailable; do not add callable placeholder addresses.
+- Do not call Xiaomi UI APIs from an unverified thread.
+- Do not include upstream sample code that deletes the current watchface.
+- Do not attempt persistence or reboot until the native app works in a reversible, manually launched test.
+
+## Build check
+
+The workflow `.github/workflows/s4-native-port-readiness.yml` verifies that the pinned upstream source and license are present and compiles/runs the portable host test. It is a source-integrity and host-logic check only; it does not claim to compile or install an O63 native app.

@@ -1,0 +1,145 @@
+name: O63 read-only diagnostic watchface
+
+on:
+  push:
+    branches: [terminal-watch-os-m0tral-port]
+    paths:
+      - "native/terminal-s4-port/probes/**"
+      - ".github/workflows/o63-diagnostic-face.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-diagnostic-face:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          ref: terminal-watch-os-m0tral-port
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install numpy pillow
+
+      - name: Fetch pinned Vela calibration kit
+        env:
+          UPSTREAM_SHA: 4dfb09e5b99180f2d7dc6e870ed5da2c884db758
+        run: |
+          git clone https://github.com/sohamashodiya/miband-dev.git /tmp/miband-dev
+          git -C /tmp/miband-dev checkout "$UPSTREAM_SHA"
+          test -f /tmp/miband-dev/plugins/miband-dev/.claude-plugin/plugin.json
+          mkdir -p tools vendor
+          cp -R /tmp/miband-dev/plugins/miband-dev/data tools/plugin-defaults
+          cp -R /tmp/miband-dev/plugins/miband-dev/tools/vela-calib tools/vela-calib
+          cp -R /tmp/miband-dev/plugins/miband-dev/tools/face-calib tools/face-calib
+          cp -R /tmp/miband-dev/plugins/miband-dev/vendor/patches vendor/patches
+          cp -R /tmp/miband-dev/plugins/miband-dev/skills/new-project/templates/faces-package.json faces-package.json
+
+      - name: Prepare writable workspace and toolchain
+        run: |
+          mkdir -p devices faces vendor
+          cp faces-package.json faces/package.json
+          sed -i "s#/System/Library/Fonts/Supplemental/Arial Bold.ttf#/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf#" tools/face-calib/gen.py
+          git clone https://github.com/utsabfdahal/band10-toolkit.git vendor/band10-toolkit
+          git -C vendor/band10-toolkit checkout 549abf5046ce207327ca82fdc20b0320c27a3830
+          git -C vendor/band10-toolkit apply "$GITHUB_WORKSPACE/vendor/patches/band10-toolkit.patch"
+          cd vendor/band10-toolkit
+          npm install --no-audit --no-fund
+          cd ../..
+
+      - name: Install Vela calibration dependencies
+        run: |
+          cd tools/vela-calib
+          npm install --no-audit --no-fund
+
+      - name: Generate S4 41 mm face profile
+        run: |
+          node tools/vela-calib/new-device.mjs watchs4-41
+          test -f devices/watchs4-41/device.json
+          test -f tools/face-calib/layouts/watchs4-41.json
+          python tools/face-calib/gen.py watchs4-41
+
+      - name: Install diagnostic Lua screen
+        run: |
+          set -eu
+          FACE_DIR="$(find tools/face-calib/faces/watchs4-41 -maxdepth 1 -type d -name 'f6-*' | head -n 1)"
+          test -n "$FACE_DIR"
+          mkdir -p "$FACE_DIR/script" "$FACE_DIR/assets" artifacts
+          cp native/terminal-s4-port/probes/export-inventory-face-main.lua "$FACE_DIR/script/main.lua"
+          python - "$FACE_DIR" <<'PY'
+          import json, pathlib, sys
+          from PIL import Image, ImageDraw, ImageFont
+          root = pathlib.Path(sys.argv[1])
+          assets = root / "assets"
+          assets.mkdir(exist_ok=True)
+          image = Image.new("RGB", (466, 466), "#050505")
+          draw = ImageDraw.Draw(image)
+          regular = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+          bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          draw.text((233, 205), "O63 EXPORT INVENTORY", fill="#eeeeee",
+                    font=ImageFont.truetype(bold, 22), anchor="mm")
+          draw.text((233, 244), "Loading read-only scan…", fill="#63d98b",
+                    font=ImageFont.truetype(regular, 15), anchor="mm")
+          image.save(assets / "bg.png")
+          layout_path = root / "layout.json"
+          layout = json.loads(layout_path.read_text())
+          layout["normal"] = {
+              "background": "#050505",
+              "widgets": [{
+                  "id": "o63-export-inventory-background",
+                  "type": "image",
+                  "asset": "assets/bg.png",
+                  "x": 0, "y": 0, "z": 0,
+                  "allowOverlap": True
+              }]
+          }
+          layout.pop("aod", None)
+          layout_path.write_text(json.dumps(layout, indent=2) + "\n")
+          manifest_path = root / "manifest.json"
+          manifest = json.loads(manifest_path.read_text())
+          manifest["name"] = "O63 EXPORT INVENTORY"
+          manifest["description"] = "Read-only export-name inventory for S4 41 mm Lua modules."
+          manifest["output"] = "o63-export-inventory-s4-41"
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+          image.save(root / "preview.png")
+          PY
+          test -s "$FACE_DIR/script/main.lua"
+          test -s "$FACE_DIR/assets/bg.png"
+
+      - name: Package diagnostic Lua face
+        run: |
+          set -eu
+          FACE_DIR="$(find tools/face-calib/faces/watchs4-41 -maxdepth 1 -type d -name 'f6-*' | head -n 1)"
+          test -n "$FACE_DIR"
+          vendor/band10-toolkit/node_modules/.bin/tsx tools/face-calib/pack.mts "$FACE_DIR"
+          test -s "$FACE_DIR/build/gmf/script/main.lua"
+          grep -q "O63 EXPORT INVENTORY" "$FACE_DIR/build/gmf/script/main.lua"
+          test -n "$(find "$FACE_DIR/dist" -maxdepth 1 -type f -name '*.bin' -print -quit)"
+          cp "$FACE_DIR"/dist/*.bin artifacts/
+          cp "$FACE_DIR/preview.png" artifacts/o63-export-inventory-preview.png
+          cp devices/watchs4-41/device.json artifacts/
+
+      - name: Upload diagnostic face
+        uses: actions/upload-artifact@v4
+        with:
+          name: o63-export-inventory-s4-41
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 14

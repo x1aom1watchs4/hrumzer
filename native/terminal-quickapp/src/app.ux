@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.log("TERMINAL created")
+  },
+  onDestroy() {
+    console.log("TERMINAL destroyed")
+  }
+}
+</script>

@@ -1,0 +1,83 @@
+name: S4 41mm native port readiness
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - terminal-watch-os-m0tral-port
+    paths:
+      - ".gitmodules"
+      - "native/m0tral-nativeapps"
+      - "native/terminal-s4-port/**"
+      - "docs/M0TRAL-NATIVEAPPS-PORT.md"
+      - ".github/workflows/s4-native-port-readiness.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-reference-and-port-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project and pinned upstream source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Verify upstream source and license are present
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f native/m0tral-nativeapps/LICENSE
+          test -d native/m0tral-nativeapps/WatchS3
+          test -d native/m0tral-nativeapps/mb10pro
+          test -d native/m0tral-nativeapps/common
+          git -C native/m0tral-nativeapps rev-parse HEAD
+          grep -q '7d04483df61849128c0512b89af45fa597c3d398' <(git ls-tree HEAD native/m0tral-nativeapps | awk '{print $3}')
+
+      - name: Verify O63 port stays explicitly gated
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f native/terminal-s4-port/README.md
+          grep -q 'Not implemented' native/terminal-s4-port/README.md
+          echo "Reference checkout is valid. No O63 native binary is produced by this safety/readiness workflow."
+
+      - name: Verify Lua probe is read-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("native/terminal-s4-port/probes/o63_lua_module_probe.lua")
+          source = path.read_text(encoding="utf-8")
+          code = "\n".join(line.split("--", 1)[0] for line in source.splitlines())
+          required = {"activity", "dataman", "topic", "animengine", "navigator", "vibrator", "screen"}
+          found = set(re.findall(r'"([a-zA-Z0-9_]+)"', code))
+          assert required <= found, f"Missing documented module names: {required - found}"
+          forbidden = (
+              "os.execute", "io.open", "io.popen", "insmod", "rmmod",
+              "packagemanager", "app_launcher_add", "reboot", "remove",
+              "writefile", "write_file",
+          )
+          lowered = code.lower()
+          for token in forbidden:
+              assert token.lower() not in lowered, f"Probe contains forbidden operation token: {token}"
+          assert "pcall(require, name)" in code
+          assert "return results" in code
+          print("O63 Lua probe contains only protected module-load checks; no system mutation calls found.")
+          PY
+
+      - name: Host-test portable TERMINAL registration flow
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc -std=c11 -Wall -Wextra -Werror \
+            -Inative/terminal-s4-port/o63 \
+            native/terminal-s4-port/o63/terminal_registration.c \
+            native/terminal-s4-port/o63/tests/registration_test.c \
+            -o /tmp/terminal-registration-test
+          /tmp/terminal-registration-test
