@@ -18,6 +18,7 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 - [x] Refactor registration to dispatch Package Manager/UI operations through a platform UI-thread scheduler, following the m0tral S3 LVGL-timer pattern; see [S3-REFERENCE-PORT-MAP.md](S3-REFERENCE-PORT-MAP.md).
 - [x] Expand host tests to cover lookup/install failures, launcher/notification partial failures, invalid inputs, idempotency, and reboot ordering.
 - [x] Add a portable contract that arms a one-shot post-boot welcome before reboot and displays `Привет, TERMINAL!` through a full-screen UI callback after startup; host-test success, retry, and one-shot behavior.
+- [x] Audit the public m0tral native source for reboot, persistent-storage, startup, and UI APIs; record why these do not yet establish an O63 adapter in [POST-BOOT-WELCOME-AND-REBOOT-EVIDENCE.md](o63/POST-BOOT-WELCOME-AND-REBOOT-EVIDENCE.md).
 - [x] Record target identity and explicit evidence gaps in O63-FACTS-AND-NEXT-TEST.md.
 - [x] Audit the Lua START/shell-command precedent, distinguish persistent Emoji Fix from reboot-volatile native modules, and document reboot gates in START-REBOOT-RESEARCH.md.
 - [x] Add a separate evidence-vs-inference audit of the Emoji Fix carrier mechanism in EMOJI-FIX-MECHANISM-AUDIT.md.
@@ -50,6 +51,10 @@ This is a concrete route for a phone companion to install and launch a standalon
 ## O63 ABI evidence
 
 See [O63-ABI-EVIDENCE-MATRIX.md](o63/O63-ABI-EVIDENCE-MATRIX.md) for the separation between confirmed model identity, owner-reported UI version, and still-unknown native ABI details. No O63 CPU/ELF ABI, Package Manager descriptor layout, notification signature, or startup hook is currently verified. The native adapter remains blocked rather than filled with guessed bindings.
+
+## Post-boot welcome and reboot evidence
+
+See [POST-BOOT-WELCOME-AND-REBOOT-EVIDENCE.md](o63/POST-BOOT-WELCOME-AND-REBOOT-EVIDENCE.md). The portable state machine calls abstract callbacks in the requested order, but the public m0tral S3/MB10 Pro source inspected does not document a general reboot API, persistent marker, or post-boot startup hook. The Mi Fitness Mod reboot menu is a phone-side control and is not callable from the watchface based on current evidence. No automatic reboot or full-screen welcome is enabled on O63.
 
 ## Registration core
 
