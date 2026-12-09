@@ -148,7 +148,7 @@ jobs:
           grep -q '"terminal-start-fallback"' "$F6_DIR/layout.json"
           test -s "$F6_DIR/build/gmf/script/main.lua"
           test -n "$(find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -print -quit)"
-          find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -exec cp {} artifacts/ ;
+          cp "$F6_DIR"/dist/*.bin artifacts/
           cp devices/watchs4-41/device.json artifacts/
 
       - name: Upload experimental Lua F6 artifact
