@@ -97,13 +97,13 @@ jobs:
           layout = json.loads(layout_path.read_text())
           layout["normal"] = {"background": "#000000", "widgets": []}
           layout.pop("aod", None)
-          layout_path.write_text(json.dumps(layout, indent=2) + "\\n")
+          layout_path.write_text(json.dumps(layout, indent=2) + "\n")
           manifest_path = root / "manifest.json"
           manifest = json.loads(manifest_path.read_text())
           manifest["name"] = "TERMINAL WATCH OS Minimal"
           manifest["description"] = "Experimental minimalist Lua watchface for Xiaomi Watch S4 41 mm Global. START is touch-test only."
           manifest["output"] = "terminal-watch-os-s4-41-minimal"
-          manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
           from PIL import Image, ImageDraw, ImageFont
           preview = Image.new("RGB", (466, 466), "#000000")
           draw = ImageDraw.Draw(preview)
