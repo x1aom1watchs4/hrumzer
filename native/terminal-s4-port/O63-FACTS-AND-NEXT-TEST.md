@@ -1,0 +1,50 @@
+# O63 device facts and next native test
+
+## Confirmed target facts
+
+| Field | Value | Evidence |
+|---|---|---|
+| Commercial model | Xiaomi Watch S4 41 mm | Owner report; Xiaomi's official FAQ identifies the 41 mm model separately |
+| Model code | M2502W1 | Owner report; official regulatory listing also uses M2502W1 |
+| AstroBox device ID | xmws441 | AstroBox device catalogue maps M2502W1 to xmws441 |
+| Device family/codename | O63 / miwear.watch.o63 | Public firmware archive and device catalog |
+| Display | 466 × 466 | Xiaomi official product FAQ |
+| Chip family | BES | AstroBox catalogue only |
+| HyperOS version | 3.2.76 | Owner report; not independently fingerprinted |
+| Mi Fitness region | Russia | Owner report; this does not establish the firmware's internal region/channel |
+| Last update | 2026-06-01 | Owner report |
+
+## What is not established
+
+- Exact BES part number and CPU core.
+- ARM architecture variant, endianness, float ABI, ELF machine/relocation support.
+- Exact NuttX version/configuration and whether the target exposes a compatible module loader.
+- LVGL major/minor version and safe UI-thread scheduling API.
+- O63 Package Manager app/page descriptor layout and symbol addresses.
+- O63 notification structure and delivery API.
+- Whether any supported post-boot extension/autostart hook exists.
+
+The public m0tral project documents NuttX + LVGL native modules for Watch S3 and Smart Band 10 Pro, not O63. Its own README says the modules are manually loaded and are lost after reboot. The AstroBox catalogue's `chip: bes` entry is a family-level clue, not enough to select a CPU target or ABI.
+
+## First real-device test: gates
+
+The first target artifact must be a harmless diagnostic module with no app registration, no notification, no persistent startup changes, and no reboot. It may be built only after all of the following are verified against the exact O63 firmware:
+
+1. Firmware fingerprint matches the owner's 3.2.76 build.
+2. CPU/ELF ABI is known from firmware metadata or a trustworthy device report.
+3. Module loader and relocation format are verified for that build.
+4. Imports are limited to symbols verified on O63.
+5. The module has a reversible unload path and does not touch the watchface manager.
+
+After the diagnostic module loads and unloads successfully, add app registration as a separate test. Notification comes after registration. Autostart is a later, independent investigation and is not part of the first test.
+
+## Stop conditions
+
+Do not produce or install an O63 ELF based only on the BES family label, display resolution, or Watch S3/MB10 Pro build flags. Do not copy donor firmware addresses, app/page structs, notification structs, or startup hooks. Do not replace startup scripts or alter boot configuration to accelerate the first demo.
+
+## References
+
+- AstroBox device catalogue: https://github.com/AstralSightStudios/AstroBox-Repo/blob/main/devices_v2.json
+- m0tral native module source and documented target support: https://github.com/m0tral/MiWatchNativeApps
+- Xiaomi Watch S4 41 mm official FAQ/specifications: https://www.mi.com/global/support/faq/details/KA-608032/
+- Public O63 firmware archive: https://vacuum.mindsolo.net/en/models/miwear.watch.o63
