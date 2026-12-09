@@ -95,3 +95,29 @@ For TERMINAL, the desired post-reboot app must be supplied by a persistent insta
 - m0tral native app source and limitations: https://github.com/m0tral/MiWatchNativeApps
 - m0tral native app implementation article: https://habr.com/ru/articles/1079066/
 - Xiaomi S4 41 mm official reboot FAQ: https://www.mi.com/global/support/faq/details/KA-608032/
+
+## Follow-up source audit: registration, notification, and reboot boundary
+
+A symbol-level search of the pinned m0tral repository confirms the public sample contains three distinct operations:
+
+- Package Manager registration: `g_packagemanager_api->install(app, pages, count)` in both Watch S3 and MB10 Pro sample entrypoints.
+- Launcher visibility: `app_launcher_add(app_id)` on the MB10 Pro path; Watch S3 uses its own launcher data/layout refresh helpers.
+- System notification: `lvx_notification_insert_message(...)` in the sample app flow.
+
+These are useful implementation patterns, but the repository's own README says the module is manually loaded and is lost after device reboot. The sample therefore proves session-time registration/notification, not persistent installation.
+
+A particularly important stability warning appears in both sample entrypoints: Xiaomi UI APIs must not be called directly from the NuttX shell thread. The sample defers UI work to the LVGL event loop; its comments warn that calling UI functions from the shell thread can corrupt UI state and reboot the system. This is an explicit reason not to wire START directly to guessed native calls or to run UI registration synchronously from a shell callback.
+
+A source search for reboot/autostart found no documented O63-compatible reboot or persistent startup API in this donor repository. The only reboot references are warnings about unsafe thread context and the documented fact that manually loaded modules disappear after reboot. No reboot function or startup hook is established by this source audit.
+
+### Updated implementation decision
+
+The eventual installer must keep these phases separate:
+
+1. START event is accepted by the existing watchface.
+2. A verified, model-specific installer path performs only supported installation work.
+3. Native registration and notification, if used, are dispatched on the verified UI thread.
+4. Persistence across reboot is independently established through a supported mechanism.
+5. Reboot is the final explicit phase, only after the previous phases have passed on the exact O63 firmware.
+
+No guessed shell command, reboot call, startup-file edit, firmware patch, or donor-device address is added to the watchface.
