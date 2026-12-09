@@ -23,7 +23,17 @@ Sources:
 - https://github.com/m0tral/MiWatchLuaWatchfaces/blob/5af6e14ea92830a394c88dc04f76ceef697a6ded/MiBand9/TempControl/app/lua/memory.lua
 - https://github.com/m0tral/MiWatchLuaWatchfaces/blob/5af6e14ea92830a394c88dc04f76ceef697a6ded/MiBand9/TempControl/app/lua/watchVersion.lua
 
-### 2. m0tral's native app project confirms the architecture boundary
+### 2. The documented Emoji Fix is distributed through the Android Mi Fitness Mod workflow
+
+The S4 41 mm Emoji Fix instructions explicitly say: install the latest Mi Fitness Mod on Android, open its Modifications section, select the watchface for the watch model, install that face, then tap START. The post says the operation completes, the watch reboots, and the change persists after removing the face. A later post says an installation issue was fixed and users should reinstall the face.
+
+This is useful evidence about the execution environment: START is part of a watchface delivered through a modified Android companion-app workflow. It does **not** establish whether the actual operation is executed by Lua on the watch, by the modded phone app during a watchface interaction, or by another component. The mod implementation/source for this specific operation has not been inspected.
+
+Sources:
+- https://t.me/s/mi_watch_news/269
+- https://t.me/s/mi_watch_news?before=303
+
+### 3. m0tral's native app project confirms the architecture boundary
 
 The native-app README describes NuttX + LVGL native ELF modules, while Lua is used by watchfaces and AiotJS/QuickJS by Xiaomi third-party apps. The project lists Watch S3 and Smart Band 10 Pro as implemented hardware targets; it does not list O63/S4 41 mm as a supported native target.
 
@@ -32,13 +42,6 @@ The S3 app schedules Xiaomi UI work through an LVGL timer. That is a native-modu
 Sources:
 - https://github.com/m0tral/MiWatchNativeApps
 - https://github.com/m0tral/MiWatchNativeApps/blob/7d04483df61849128c0512b89af45fa597c3d398/WatchS3/watchs3_app.c
-
-### 3. m0tral's S4 Emoji Fix proves the user-visible START/reboot/persistence behavior, not its implementation
-
-The public post documents an S4 41 mm watchface flow in which the user taps START, the watch reboots, and the change remains after removing the face. The post does not reveal the Lua callback, native bridge, patch mechanism, reboot function, or installer handoff. No implementation detail should be inferred from the observed result alone.
-
-Source:
-- https://t.me/s/mi_watch_news/269
 
 ### 4. Phone-side O63 app installation is a separate route
 
@@ -55,9 +58,10 @@ The existing START face remains unchanged. The portable registration state machi
 ## Acceptance gates before implementation
 
 1. Obtain implementation-level evidence for the S4 41 mm Emoji Fix handoff, or an independently documented O63 Lua-to-system interface.
-2. Determine whether the capability belongs to the Lua runtime, Mi Fitness Mod installer environment, or a separate native component.
-3. Verify a reversible handoff that can deliver the signed TERMINAL package to the O63 package manager.
-4. Connect START to install/register, system confirmation, and reboot only after the above is established.
-5. Verify that TERMINAL survives reboot and removal of the carrier face.
+2. Inspect the Mi Fitness Mod's actual watchface START integration, if its source or an authorized technical description is available.
+3. Determine whether the capability belongs to the Lua runtime, Mi Fitness Mod installer environment, or a separate native component.
+4. Verify a reversible handoff that can deliver the signed TERMINAL package to the O63 package manager.
+5. Connect START to install/register, system confirmation, and reboot only after the above is established.
+6. Verify that TERMINAL survives reboot and removal of the carrier face.
 
 Until then, do not ask the user to install diagnostic watchfaces or claim that START installation is ready.
