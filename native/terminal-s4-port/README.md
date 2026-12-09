@@ -2,16 +2,18 @@
 
 Target: Xiaomi Watch S4 41 mm, M2502W1 / O63, Global, reported HyperOS 3.2.76, 466×466.
 
-The complete m0tral reference is pinned as a Git submodule at `../m0tral-nativeapps`. Its source and MIT license are kept intact; see `.gitmodules` and `docs/M0TRAL-NATIVEAPPS-PORT.md`.
+The complete m0tral native-module reference is pinned as a Git submodule at `../m0tral-nativeapps`. Its source and MIT license are kept intact; see `.gitmodules` and `docs/M0TRAL-NATIVEAPPS-PORT.md`.
 
 ## Port status
 
 - [x] Preserve the working Lua watchface as the existing safe entry point.
-- [x] Pin the complete upstream m0tral project without claiming its S3/MB10 binaries support O63.
+- [x] Pin the complete upstream m0tral native-module project without claiming its S3/MB10 binaries support O63.
 - [x] Add CI that checks out the submodule recursively and verifies the upstream source/license.
 - [x] Record m0tral's native Groq app support for classic Xiaomi Watch S4 (Global 5.4.2 / China 3.201.79) as a platform precedent; see GROQ-S4-REFERENCE.md.
-- [x] Keep Watch S3 as the primary **public source-code donor** because the Groq implementation itself is not present in the public MiWatchNativeApps tree; see PORT-SELECTION.md.
+- [x] Audit the public m0tral HyperOS app samples and WatchSDK; neither currently exposes the classic-S4 Groq implementation or an O63 native ABI.
+- [x] Keep Watch S3 as the primary **public native-module source-code donor** because the Groq implementation itself is not present in the public repositories inspected; see PORT-SELECTION.md.
 - [x] Implement and host-test a firmware-independent TERMINAL registration flow in o63/terminal_registration.c.
+- [x] Expand host tests to cover lookup/install failures, launcher/notification partial failures, invalid inputs, and idempotent registration.
 - [ ] Identify the exact firmware build fingerprint and CPU/ELF ABI from a trustworthy device/firmware report.
 - [ ] Verify the O63 NuttX module loader and relocation behavior.
 - [ ] Verify O63 LVGL version and UI-thread dispatch mechanism.
@@ -24,11 +26,11 @@ The complete m0tral reference is pinned as a Git submodule at `../m0tral-nativea
 
 ## Registration core
 
-The new O63 folder contains a portable registration state machine and host tests. It captures the intended order: check app ID, install, refresh launcher, then post the install notification. It deliberately delegates all firmware-specific work to a future O63 adapter. It is not yet a watch-loadable ELF and does not register anything on the watch. The app ID and ABI adapter must be verified before target integration.
+The O63 folder contains a portable registration state machine and host tests. It captures the intended order: check app ID, install, refresh launcher, then post the install notification. It deliberately delegates all firmware-specific work to a future O63 adapter. It is not yet a watch-loadable ELF and does not register anything on the watch. The app ID and ABI adapter must be verified before target integration. The host test uses a dummy app ID solely for test assertions; it is not a real or safe app ID for the watch.
 
 ## Autostart status
 
-**Not implemented.** The upstream examples load modules manually; app registration alone does not make a module persistent. No verified O63/HyperOS 3.2.76 startup hook or supported third-party autostart registration has been established.
+**Not implemented.** The upstream native-module examples load modules manually; app registration alone does not make a module persistent. No verified O63/HyperOS 3.2.76 startup hook or supported third-party autostart registration has been established.
 
 This port deliberately does not install boot scripts, replace startup components, or trigger a reboot. A guessed startup hook could leave the watch unable to start normally or make recovery difficult. The existing watchface and its rollback path remain unchanged.
 
@@ -43,4 +45,4 @@ This port deliberately does not install boot scripts, replace startup components
 
 ## Build check
 
-The workflow `.github/workflows/s4-native-port-readiness.yml` verifies that the pinned upstream source and license are present. It is a source-integrity check only; it does not claim to compile or install an O63 native app.
+The workflow `.github/workflows/s4-native-port-readiness.yml` verifies that the pinned upstream source and license are present and compiles/runs the portable host test. It is a source-integrity and host-logic check only; it does not claim to compile or install an O63 native app.
