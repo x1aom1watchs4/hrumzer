@@ -1,0 +1,112 @@
+name: TERMINAL S4 41mm watchface build
+
+on:
+  push:
+    branches: [terminal-watch-os-m0tral-port]
+    paths:
+      - ".github/workflows/terminal-s4-watchface.yml"
+      - "native/terminal-face/app/lua/main.lua"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-watchface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          ref: terminal-watch-os-m0tral-port
+          submodules: false
+
+      - name: Set up Node and Python
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+          python -m pip install numpy pillow
+          git clone https://github.com/sohamashodiya/miband-dev.git /tmp/miband-dev
+          git -C /tmp/miband-dev checkout 4dfb09e5b99180f2d7dc6e870ed5da2c884db758
+          mkdir -p tools vendor faces devices artifacts
+          cp -R /tmp/miband-dev/plugins/miband-dev/data tools/plugin-defaults
+          cp -R /tmp/miband-dev/plugins/miband-dev/tools/vela-calib tools/vela-calib
+          cp -R /tmp/miband-dev/plugins/miband-dev/tools/face-calib tools/face-calib
+          cp -R /tmp/miband-dev/plugins/miband-dev/vendor/patches vendor/patches
+          cp /tmp/miband-dev/plugins/miband-dev/skills/new-project/templates/faces-package.json faces/package.json
+          sed -i "s#/System/Library/Fonts/Supplemental/Arial Bold.ttf#/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf#" tools/face-calib/gen.py
+          git clone https://github.com/utsabfdahal/band10-toolkit.git vendor/band10-toolkit
+          git -C vendor/band10-toolkit checkout 549abf5046ce207327ca82fdc20b0320c27a3830
+          git -C vendor/band10-toolkit apply vendor/patches/band10-toolkit.patch
+          cd vendor/band10-toolkit && npm install --no-audit --no-fund
+          cd ../..
+          cd tools/vela-calib && npm install --no-audit --no-fund
+
+      - name: Generate S4 41mm face assets
+        run: |
+          node tools/vela-calib/new-device.mjs watchs4-41
+          python tools/face-calib/gen.py watchs4-41
+          F6_DIR="$(find tools/face-calib/faces/watchs4-41 -maxdepth 1 -type d -name 'f6-*' | head -n 1)"
+          test -n "$F6_DIR"
+          mkdir -p "$F6_DIR/script" "$F6_DIR/assets"
+          cp native/terminal-face/app/lua/main.lua "$F6_DIR/script/main.lua"
+          python - "$F6_DIR" <<'PY'
+          import json, pathlib, sys
+          from PIL import Image, ImageDraw, ImageFont
+          root=pathlib.Path(sys.argv[1]); assets=root/"assets"; assets.mkdir(exist_ok=True)
+          regular="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+          bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          F=lambda n,b=False: ImageFont.truetype(bold if b else regular,n)
+          green="#48d878"; white="#f2f2f2"; grey="#a0a0a0"
+          face=Image.new("RGB",(466,466),"#050505"); d=ImageDraw.Draw(face)
+          d.text((233,124),"ПРИЛОЖЕНИЕ",fill=white,font=F(23),anchor="mm")
+          d.ellipse((155,155,311,311),fill=green)
+          d.text((233,233),"START",fill="#050505",font=F(30,True),anchor="mm")
+          d.text((233,365),"Поддерживаемая версия",fill=grey,font=F(13),anchor="mm")
+          d.text((233,393),"S4 41 мм · HyperOS 3.2.76*",fill=grey,font=F(12),anchor="mm")
+          face.save(assets/"bg.png")
+          ok=Image.new("RGBA",(156,156),(0,0,0,0)); od=ImageDraw.Draw(ok)
+          od.ellipse((0,0,155,155),fill=green)
+          od.text((78,78),"OK",fill=white,font=F(38,True),anchor="mm")
+          ok.save(root/"script"/"ok.png")
+          layout=json.loads((root/"layout.json").read_text())
+          layout["normal"]={"background":"#050505","widgets":[{"id":"terminal-minimal-fallback","type":"image","asset":"assets/bg.png","x":0,"y":0,"z":0,"allowOverlap":True}]}
+          layout.pop("aod",None); (root/"layout.json").write_text(json.dumps(layout,indent=2)+"\n")
+          manifest=json.loads((root/"manifest.json").read_text())
+          manifest["name"]="TERMINAL WATCH OS"; manifest["description"]="TERMINAL S4 41mm watchface"; manifest["output"]="terminal-watch-os-s4-41"
+          (root/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          face.save(root/"preview.png")
+          PY
+          grep -q 'touch:onevent(lvgl.EVENT.CLICKED' "$F6_DIR/script/main.lua"
+          test -s "$F6_DIR/assets/bg.png"
+          test -s "$F6_DIR/script/ok.png"
+          echo "F6_DIR=$F6_DIR" >> "$GITHUB_ENV"
+
+      - name: Package and validate GMF
+        run: |
+          set -eu
+          vendor/band10-toolkit/node_modules/.bin/tsx tools/face-calib/pack.mts "$F6_DIR"
+          test -s "$F6_DIR/build/gmf/script/main.lua"
+          test -s "$F6_DIR/build/gmf/script/ok.png"
+          test -n "$(find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -print -quit)"
+          cp "$F6_DIR"/dist/*.bin artifacts/
+          cp "$F6_DIR/preview.png" artifacts/terminal-watch-os-preview.png
+          cp devices/watchs4-41/device.json artifacts/
+          find artifacts -maxdepth 1 -type f -printf '%f %s bytes\n'
+
+      - name: Upload watchface package
+        uses: actions/upload-artifact@v4
+        with:
+          name: terminal-watch-os-s4-41-watchface
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 30
