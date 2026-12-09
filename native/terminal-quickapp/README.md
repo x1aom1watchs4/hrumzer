@@ -31,11 +31,24 @@ This confirms the artifact is structurally packaged and contains the expected ap
 
 No hidden debug-page launch, signature bypass, boot modification, downgrade, or firmware patch is part of this project.
 
-## Current prototype
+## Current app build 0.2.0
 
-- Black background, top label, centered START button, bottom label
-- Tapping START changes the button to OK and displays a local confirmation
-- No reboot, autostart, system notification, network access, boot changes, or native ELF calls
+The app page has been redesigned as an English-only standalone Vela UI so the watch does not need to render Cyrillic glyphs that appeared as squares on the first device test.
+
+Current UI:
+- TERMINAL title and O63 target label
+- app/runtime/access status panel
+- large START control
+- local session state indicator
+- explicit `SYSTEM BRIDGE: NOT CONNECTED` indicator
+
+The START control currently changes only the app's local UI state. It does not execute system commands, install a native ELF module, register a system service, post a system notification, or reboot. This is intentional: those O63 interfaces are not yet verified.
+
+The package version is now `0.2.0` / versionCode `3`. The GitHub Actions build must complete and the resulting RPK must pass package inspection before this revision is called a downloadable build. A successful package build alone does not establish that the watch accepts or fully supports it.
+
+## Watchface-to-app handoff
+
+The phone-side O63 third-party-app protocol can install and launch Vela packages, but no verified Lua watchface API has been found to call that protocol directly. The existing watchface START target remains unchanged until a supported handoff is established.
 
 ## Device test status
 
