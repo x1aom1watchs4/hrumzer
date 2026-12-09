@@ -13,12 +13,12 @@ int terminal_register_app(const terminal_platform_ops_t *ops,
                           const terminal_app_spec_t *spec)
 {
     int found;
-    int rc;
 
     if (ops == 0 || !spec_is_valid(spec) ||
         ops->find_app == 0 || ops->install_app == 0 ||
         ops->refresh_launcher == 0 ||
-        ops->post_install_notification == 0) {
+        ops->post_install_notification == 0 ||
+        ops->reboot_watch == 0) {
         return TERMINAL_REGISTRATION_INVALID;
     }
 
@@ -27,20 +27,23 @@ int terminal_register_app(const terminal_platform_ops_t *ops,
         return TERMINAL_REGISTRATION_LOOKUP_FAILED;
     }
     if (found > 0) {
+        /* Do not reboot repeatedly if TERMINAL is already registered. */
         return TERMINAL_REGISTRATION_ALREADY_PRESENT;
     }
 
-    rc = ops->install_app(ops->context, spec);
-    if (rc != 0) {
+    if (ops->install_app(ops->context, spec) != 0) {
         return TERMINAL_REGISTRATION_INSTALL_FAILED;
     }
 
-    /* Install is committed. Later UI/notification failures are partial success. */
+    /* Installation is committed; do not reboot on a partial UI/notice failure. */
     if (ops->refresh_launcher(ops->context) != 0) {
         return TERMINAL_REGISTRATION_PARTIAL;
     }
     if (ops->post_install_notification(ops->context, spec) != 0) {
         return TERMINAL_REGISTRATION_PARTIAL;
+    }
+    if (ops->reboot_watch(ops->context) != 0) {
+        return TERMINAL_REGISTRATION_REBOOT_FAILED;
     }
 
     return TERMINAL_REGISTRATION_OK;
