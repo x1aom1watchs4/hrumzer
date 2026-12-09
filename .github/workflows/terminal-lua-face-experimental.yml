@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       build_f6:
-        description: Generate and package only the F6 Lua runtime test face
+        description: Generate and package the F6 minimalist static visual test face
         required: true
         default: "true"
         type: boolean
@@ -88,8 +88,8 @@ jobs:
           set -eu
           F6_DIR="$(find tools/face-calib/faces/watchs4-41 -maxdepth 1 -type d -name 'f6-*' | head -n 1)"
           test -n "$F6_DIR"
-          mkdir -p "$F6_DIR/script" "$F6_DIR/assets"
-          cp native/terminal-face/app/lua/main.lua "$F6_DIR/script/main.lua"
+          rm -rf "$F6_DIR/script"
+          mkdir -p "$F6_DIR/assets"
           python - "$F6_DIR" <<'PY'
           import json, pathlib, sys
           from PIL import Image, ImageDraw, ImageFont
@@ -133,7 +133,6 @@ jobs:
           manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
           face.save(root / "preview.png")
           PY
-          grep -q 'text = "START"' "$F6_DIR/script/main.lua"
           test -s "$F6_DIR/assets/bg.png"
           test -s "$F6_DIR/preview.png"
 
@@ -145,10 +144,9 @@ jobs:
           test -f "$F6_DIR/manifest.json"
           mkdir -p artifacts
           vendor/band10-toolkit/node_modules/.bin/tsx tools/face-calib/pack.mts "$F6_DIR"
-          # The packed face must contain both the static START bitmap and Lua script element.
-          grep -q '"type": "element_script"' "$F6_DIR/build/gmf/wfDef.json"
+          # This visual-only validation build intentionally contains one bitmap element;
+          # no Lua overlay can replace or obscure the requested minimalist screen.
           grep -q '"terminal-minimal-fallback"' "$F6_DIR/layout.json"
-          test -s "$F6_DIR/build/gmf/script/main.lua"
           test -n "$(find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -print -quit)"
           cp "$F6_DIR"/dist/*.bin artifacts/
           cp devices/watchs4-41/device.json artifacts/
