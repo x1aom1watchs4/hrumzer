@@ -98,44 +98,25 @@ jobs:
           assets.mkdir(exist_ok=True)
           # A real bitmap fallback guarantees the large START control is visible
           # even on firmware where the Lua runtime fails to start.
-          face = Image.new("RGB", (466, 466), "#020805")
+          face = Image.new("RGB", (466, 466), "#050505")
           draw = ImageDraw.Draw(face)
-          regular = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
-          bold = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
-          green, white, muted, dim = "#65ff9a", "#e8fff0", "#71927d", "#24523a"
+          regular = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+          bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          green, white, grey = "#48d878", "#f2f2f2", "#a0a0a0"
           def F(size, heavy=False): return ImageFont.truetype(bold if heavy else regular, size)
-          # New console dashboard composition: no full-screen frame, no centered pill.
-          draw.text((54, 54), "TW // CONSOLE", fill=green, font=F(16, True), anchor="lm")
-          draw.ellipse((386, 47, 398, 59), fill=green)
-          draw.text((404, 53), "ON", fill=muted, font=F(10), anchor="lm")
-          draw.line((52, 83, 414, 83), fill=dim, width=2)
-          draw.text((56, 106), "LOCAL TIME", fill=muted, font=F(11), anchor="lm")
-          draw.text((174, 172), "--:--", fill=white, font=F(66, True), anchor="mm")
-          draw.text((160, 224), "-- / --", fill=green, font=F(16), anchor="mm")
-          # Right-side battery module
-          draw.rounded_rectangle((310, 130, 414, 216), radius=9, outline=dim, width=2)
-          draw.text((362, 145), "POWER", fill=muted, font=F(10), anchor="mm")
-          draw.text((362, 177), "--%", fill=green, font=F(25, True), anchor="mm")
-          draw.line((54, 254, 412, 254), fill=dim, width=2)
-          # Two compact system tiles
-          draw.rounded_rectangle((54, 270, 222, 292), radius=5, outline=dim, width=1)
-          draw.text((138, 281), "PLATFORM  /  VELA", fill=muted, font=F(9), anchor="mm")
-          draw.rounded_rectangle((244, 270, 412, 292), radius=5, outline=dim, width=1)
-          draw.text((328, 281), "REGION  /  GLOBAL", fill=muted, font=F(9), anchor="mm")
-          # Narrow command row, not a large pill button
-          draw.rounded_rectangle((68, 312, 398, 366), radius=8, outline=green, width=2)
-          draw.text((233, 339), "> START", fill=green, font=F(23, True), anchor="mm")
-          draw.text((56, 390), "CORE READY  /  IDLE", fill=muted, font=F(11), anchor="lm")
-          draw.text((410, 390), "01", fill=green, font=F(10), anchor="rm")
-          draw.line((54, 412, 412, 412), fill=dim, width=1)
-          draw.text((56, 427), "TERM://LOCAL", fill=dim, font=F(9), anchor="lm")
+          # Minimal layout: title, one round START button, and compatibility label.
+          draw.text((233, 124), "ПРИЛОЖЕНИЕ", fill=white, font=F(23), anchor="mm")
+          draw.ellipse((155, 155, 311, 311), fill=green)
+          draw.text((233, 233), "START", fill="#050505", font=F(30, True), anchor="mm")
+          draw.text((233, 365), "Поддерживаемая версия", fill=grey, font=F(13), anchor="mm")
+          draw.text((233, 393), "S4 41 мм · HyperOS 3.2.76*", fill=grey, font=F(12), anchor="mm")
           face.save(assets / "bg.png")
           layout_path = root / "layout.json"
           layout = json.loads(layout_path.read_text())
           layout["normal"] = {
-              "background": "#020805",
+              "background": "#050505",
               "widgets": [{
-                  "id": "terminal-start-fallback",
+                  "id": "terminal-minimal-fallback",
                   "type": "image",
                   "asset": "assets/bg.png",
                   "x": 0, "y": 0, "z": 0,
@@ -146,9 +127,9 @@ jobs:
           layout_path.write_text(json.dumps(layout, indent=2) + "\n")
           manifest_path = root / "manifest.json"
           manifest = json.loads(manifest_path.read_text())
-          manifest["name"] = "TERMINAL WATCH OS // CONSOLE"
-          manifest["description"] = "Rebuilt console HUD with live Lua clock, battery and touch-test command."
-          manifest["output"] = "terminal-watch-os-console-s4-41"
+          manifest["name"] = "TERMINAL WATCH OS"
+          manifest["description"] = "Minimal app title, round START button and target firmware label."
+          manifest["output"] = "terminal-watch-os-minimal-s4-41"
           manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
           face.save(root / "preview.png")
           PY
