@@ -17,6 +17,7 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 - [x] Implement and host-test a firmware-independent TERMINAL registration flow in o63/terminal_registration.c.
 - [x] Refactor registration to dispatch Package Manager/UI operations through a platform UI-thread scheduler, following the m0tral S3 LVGL-timer pattern; see [S3-REFERENCE-PORT-MAP.md](S3-REFERENCE-PORT-MAP.md).
 - [x] Expand host tests to cover lookup/install failures, launcher/notification partial failures, invalid inputs, idempotency, and reboot ordering.
+- [x] Add a portable contract that arms a one-shot post-boot welcome before reboot and displays `Привет, TERMINAL!` through a full-screen UI callback after startup; host-test success, retry, and one-shot behavior.
 - [x] Record target identity and explicit evidence gaps in O63-FACTS-AND-NEXT-TEST.md.
 - [x] Audit the Lua START/shell-command precedent, distinguish persistent Emoji Fix from reboot-volatile native modules, and document reboot gates in START-REBOOT-RESEARCH.md.
 - [x] Add a separate evidence-vs-inference audit of the Emoji Fix carrier mechanism in EMOJI-FIX-MECHANISM-AUDIT.md.
@@ -53,6 +54,10 @@ See [O63-ABI-EVIDENCE-MATRIX.md](o63/O63-ABI-EVIDENCE-MATRIX.md) for the separat
 ## Registration core
 
 The O63 folder contains a portable registration state machine and host tests. It captures and host-tests the intended order: schedule on UI thread → check app ID → install/register → refresh launcher → post the install notification → reboot. Tests cover both immediate and deferred UI dispatch. Reboot is never called for an already-registered app or after a partial failure. All firmware-specific work remains delegated to a future O63 adapter. This is not yet a watch-loadable ELF and does not register anything on the watch. The app ID and ABI adapter must be verified before target integration. The host test uses a dummy app ID solely for test assertions; it is not a real or safe app ID for the watch.
+
+## Post-boot welcome status
+
+The portable registration sequence now requires the platform adapter to persist a one-shot welcome marker containing `Привет, TERMINAL!` before reboot. A separate boot-time orchestration contract checks that marker, requests a full-screen view on the UI thread, and clears the marker only after the view is shown successfully. This is host-tested orchestration only. O63 still has no verified persistent store, startup hook, UI-thread dispatcher, or full-screen overlay implementation, so the greeting is not yet wired to the physical watch and must not be described as working there.
 
 ## Autostart status
 
