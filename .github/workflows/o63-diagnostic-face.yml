@@ -103,7 +103,7 @@ jobs:
           layout["normal"] = {
               "background": "#050505",
               "widgets": [{
-                  "id": "o63-export-inventory-background",
+                  "id": "o63-api-metadata-background",
                   "type": "image",
                   "asset": "assets/bg.png",
                   "x": 0, "y": 0, "z": 0,
@@ -114,7 +114,7 @@ jobs:
           layout_path.write_text(json.dumps(layout, indent=2) + "\n")
           manifest_path = root / "manifest.json"
           manifest = json.loads(manifest_path.read_text())
-          manifest["name"] = "O63 EXPORT INVENTORY"
+          manifest["name"] = "O63 API METADATA"
           manifest["description"] = "Read-only export metadata inventory for S4 41 mm Lua modules."
           manifest["output"] = "o63-api-metadata-s4-41"
           manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
@@ -130,7 +130,7 @@ jobs:
           test -n "$FACE_DIR"
           vendor/band10-toolkit/node_modules/.bin/tsx tools/face-calib/pack.mts "$FACE_DIR"
           test -s "$FACE_DIR/build/gmf/script/main.lua"
-          grep -q "O63 EXPORT INVENTORY" "$FACE_DIR/build/gmf/script/main.lua"
+          grep -q "O63 API METADATA" "$FACE_DIR/build/gmf/script/main.lua"
           test -n "$(find "$FACE_DIR/dist" -maxdepth 1 -type f -name '*.bin' -print -quit)"
           cp "$FACE_DIR"/dist/*.bin artifacts/
           cp "$FACE_DIR/preview.png" artifacts/o63-api-metadata-preview.png
