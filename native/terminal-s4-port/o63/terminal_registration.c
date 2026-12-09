@@ -35,9 +35,10 @@ static void registration_ui_task(void *task_context)
         return;
     }
 
-    /* Never reboot after a partial launcher or notification failure. */
     if (ops->refresh_launcher(ops->context) != 0 ||
-        ops->post_install_notification(ops->context, spec) != 0) {
+        ops->post_install_notification(ops->context, spec) != 0 ||
+        ops->arm_post_boot_welcome(ops->context,
+                                   TERMINAL_POST_BOOT_WELCOME_TEXT) != 0) {
         session->result = TERMINAL_REGISTRATION_PARTIAL;
         session->completed = 1;
         return;
@@ -56,7 +57,8 @@ int terminal_register_app(const terminal_platform_ops_t *ops,
     if (ops == 0 || !spec_is_valid(spec) || session == 0 ||
         ops->schedule_ui_task == 0 || ops->find_app == 0 ||
         ops->install_app == 0 || ops->refresh_launcher == 0 ||
-        ops->post_install_notification == 0 || ops->reboot_watch == 0) {
+        ops->post_install_notification == 0 ||
+        ops->arm_post_boot_welcome == 0 || ops->reboot_watch == 0) {
         return TERMINAL_REGISTRATION_INVALID;
     }
 
