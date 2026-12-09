@@ -2,11 +2,16 @@
   "package": "com.terminal.watch.terminal",
   "name": "TERMINAL",
   "icon": "/common/icon.png",
-  "versionName": "0.3.0",
-  "versionCode": 4,
+  "versionName": "0.4.0",
+  "versionCode": 5,
   "minPlatformVersion": 1000,
   "deviceTypeList": [
     "watch"
+  ],
+  "features": [
+    {
+      "name": "system.device"
+    }
   ],
   "config": {
     "logLevel": "log",
