@@ -44,6 +44,32 @@ jobs:
           grep -q 'Not implemented' native/terminal-s4-port/README.md
           echo "Reference checkout is valid. No O63 native binary is produced by this safety/readiness workflow."
 
+      - name: Verify Lua probe is read-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("native/terminal-s4-port/probes/o63_lua_module_probe.lua")
+          source = path.read_text(encoding="utf-8")
+          required = {"activity", "dataman", "topic", "animengine", "navigator", "vibrator", "screen"}
+          found = set(re.findall(r'"([a-zA-Z0-9_]+)"', source))
+          assert required <= found, f"Missing documented module names: {required - found}"
+          forbidden = (
+              "os.execute", "io.open", "io.popen", "insmod", "rmmod",
+              "packagemanager", "app_launcher_add", "reboot", "remove",
+              "writefile", "write_file",
+          )
+          lowered = source.lower()
+          for token in forbidden:
+              assert token.lower() not in lowered, f"Probe contains forbidden operation token: {token}"
+          assert "pcall(require, name)" in source
+          assert "return results" in source
+          print("O63 Lua probe contains only protected module-load checks; no system mutation calls found.")
+          PY
+
       - name: Host-test portable TERMINAL registration flow
         shell: bash
         run: |
