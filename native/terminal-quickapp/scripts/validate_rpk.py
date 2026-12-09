@@ -10,8 +10,8 @@ from pathlib import Path
 
 EXPECTED_PACKAGE = "com.terminal.watch.terminal"
 EXPECTED_NAME = "TERMINAL"
-EXPECTED_VERSION = "0.3.0"
-EXPECTED_VERSION_CODE = 4
+EXPECTED_VERSION = "0.4.0"
+EXPECTED_VERSION_CODE = 5
 
 
 def fail(message: str) -> None:
