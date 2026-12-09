@@ -133,7 +133,7 @@ jobs:
           manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
           face.save(root / "preview.png")
           PY
-          grep -q 'text = "> START"' "$F6_DIR/script/main.lua"
+          grep -q 'text = "START"' "$F6_DIR/script/main.lua"
           test -s "$F6_DIR/assets/bg.png"
           test -s "$F6_DIR/preview.png"
 
@@ -147,7 +147,7 @@ jobs:
           vendor/band10-toolkit/node_modules/.bin/tsx tools/face-calib/pack.mts "$F6_DIR"
           # The packed face must contain both the static START bitmap and Lua script element.
           grep -q '"type": "element_script"' "$F6_DIR/build/gmf/wfDef.json"
-          grep -q '"terminal-start-fallback"' "$F6_DIR/layout.json"
+          grep -q '"terminal-minimal-fallback"' "$F6_DIR/layout.json"
           test -s "$F6_DIR/build/gmf/script/main.lua"
           test -n "$(find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -print -quit)"
           cp "$F6_DIR"/dist/*.bin artifacts/
