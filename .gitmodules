@@ -1,0 +1,3 @@
+[submodule "native/m0tral-nativeapps"]
+	path = native/m0tral-nativeapps
+	url = https://github.com/m0tral/MiWatchNativeApps
