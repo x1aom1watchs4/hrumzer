@@ -98,19 +98,32 @@ jobs:
           assets.mkdir(exist_ok=True)
           # A real bitmap fallback guarantees the large START control is visible
           # even on firmware where the Lua runtime fails to start.
-          face = Image.new("RGB", (466, 466), "#000000")
+          face = Image.new("RGB", (466, 466), "#020805")
           draw = ImageDraw.Draw(face)
-          try:
-              button_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
-          except OSError:
-              button_font = ImageFont.load_default()
-          draw.rounded_rectangle((83, 265, 383, 365), radius=50, fill="#65ff9a")
-          draw.text((233, 315), "START", fill="#000000", font=button_font, anchor="mm")
+          regular = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+          bold = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+          font_header = ImageFont.truetype(bold, 15)
+          font_time = ImageFont.truetype(bold, 76)
+          font_date = ImageFont.truetype(regular, 15)
+          font_small = ImageFont.truetype(regular, 12)
+          font_button = ImageFont.truetype(bold, 31)
+          green, white, muted, dim = "#65ff9a", "#e8fff0", "#71927d", "#183a28"
+          # Thin terminal frame and header accents, kept inside the round display.
+          draw.rounded_rectangle((24, 28, 442, 438), radius=42, outline=dim, width=2)
+          draw.line((58, 91, 408, 91), fill=dim, width=2)
+          draw.text((233, 66), "TERMINAL WATCH OS", fill=green, font=font_header, anchor="mm")
+          draw.text((233, 177), "--:--", fill=white, font=font_time, anchor="mm")
+          draw.text((233, 238), "--.--.----", fill=muted, font=font_date, anchor="mm")
+          draw.line((85, 263, 381, 263), fill=dim, width=2)
+          draw.rounded_rectangle((87, 286, 379, 368), radius=41, fill=green)
+          draw.text((233, 327), "START", fill="#020805", font=font_button, anchor="mm")
+          draw.text((233, 395), "BAT --%", fill=green, font=font_small, anchor="mm")
+          draw.text((233, 418), "SYSTEM READY", fill=muted, font=ImageFont.truetype(regular, 10), anchor="mm")
           face.save(assets / "bg.png")
           layout_path = root / "layout.json"
           layout = json.loads(layout_path.read_text())
           layout["normal"] = {
-              "background": "#000000",
+              "background": "#020805",
               "widgets": [{
                   "id": "terminal-start-fallback",
                   "type": "image",
@@ -120,15 +133,13 @@ jobs:
               }]
           }
           layout.pop("aod", None)
-          layout_path.write_text(json.dumps(layout, indent=2) + "\n")
+          layout_path.write_text(json.dumps(layout, indent=2) + "\\n")
           manifest_path = root / "manifest.json"
           manifest = json.loads(manifest_path.read_text())
-          manifest["name"] = "TERMINAL WATCH OS Minimal"
-          manifest["description"] = "Minimalist black face with oversized START and Lua clock overlay. START is touch-test only."
-          manifest["output"] = "terminal-watch-os-s4-41-minimal"
-          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
-          # The packer uses preview.png for the watchface preview and embeds
-          # script/main.lua as an element_script when present.
+          manifest["name"] = "TERMINAL WATCH OS"
+          manifest["description"] = "Terminal HUD face with live Lua clock, battery and touch-test START."
+          manifest["output"] = "terminal-watch-os-s4-41"
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
           face.save(root / "preview.png")
           PY
           grep -q 'text = "START"' "$F6_DIR/script/main.lua"
