@@ -19,6 +19,9 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 - [x] Record target identity and explicit evidence gaps in O63-FACTS-AND-NEXT-TEST.md.
 - [x] Audit the Lua START/shell-command precedent, distinguish persistent Emoji Fix from reboot-volatile native modules, and document reboot gates in START-REBOOT-RESEARCH.md.
 - [x] Add a separate evidence-vs-inference audit of the Emoji Fix carrier mechanism in EMOJI-FIX-MECHANISM-AUDIT.md.
+- [x] Audit the Lua watchface storage lifetime: face-local files are removed with the carrier face, so they cannot provide TERMINAL persistence.
+- [x] Record that shell execution is an undocumented, blocking capability in the community reference and is not an approved O63 installer path.
+- [x] Record Xiaomi's official statement that third-party apps are not supported on the S4 family as a stock feature; this project is an unsupported research port.
 - [x] Add a read-only Lua module availability probe based on the published S4 41 mm Vela compatibility table; see [probes/README.md](probes/README.md).
 - [ ] Run the probe on the actual watch and record the results without changing system state.
 - [ ] Identify the exact firmware build fingerprint and CPU/ELF ABI from a trustworthy device/firmware report.
@@ -33,7 +36,7 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 
 ## START and reboot research
 
-See [START-REBOOT-RESEARCH.md](START-REBOOT-RESEARCH.md) and [EMOJI-FIX-MECHANISM-AUDIT.md](EMOJI-FIX-MECHANISM-AUDIT.md) for the source audit. Key distinction: m0tral's S4 41 mm Emoji Fix is reported to persist after a watchface-triggered reboot, while the public native Calculator module is explicitly lost after reboot. Neither mechanism provides a verified O63 implementation for TERMINAL. No automatic reboot or startup modification has been added.
+See [START-REBOOT-RESEARCH.md](START-REBOOT-RESEARCH.md) and [EMOJI-FIX-MECHANISM-AUDIT.md](EMOJI-FIX-MECHANISM-AUDIT.md) for the source audit. Key distinction: m0tral's S4 41 mm Emoji Fix is reported to persist after a watchface-triggered reboot, while the public native Calculator module is explicitly lost after reboot. Neither mechanism provides a verified O63 implementation for TERMINAL. Lua face-local storage is deleted with the carrier face, so it is not a solution for a standalone app. Xiaomi's official S4 FAQ lists third-party apps as unsupported stock functionality. No automatic reboot or startup modification has been added.
 
 ## Registration core
 
