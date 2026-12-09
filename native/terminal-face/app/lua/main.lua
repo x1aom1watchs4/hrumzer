@@ -1,4 +1,4 @@
--- TERMINAL WATCH OS — fixed bitmap UI with a transparent touch target.
+-- TERMINAL WATCH OS — S4 41mm fixed bitmap UI; START touch target is preserved.
 -- Text is rendered into PNG assets so the watch's missing Cyrillic font
 -- cannot produce tofu squares or alter layout.
 local lvgl = require("lvgl")
