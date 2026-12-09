@@ -47,3 +47,10 @@ START does not reboot the watch, execute shell commands, modify firmware, or lau
 ## Validation plan
 
 See [the S4 41 mm validation plan](../../docs/TERMINAL-WATCH-OS-TEST-PLAN.md). A branch-scoped GitHub Actions workflow was added at `.github/workflows/terminal-lua-check.yml` to parse the source with Lua 5.4 and check the documented data keys. This is a syntax/static check only; it is not a watchface build or a physical-device test.
+
+
+## Visual refresh (2026-12-09)
+
+The circular 466x466 layout has been refined: compact terminal header, large centered clock, date row, power label and battery bar, outlined START touch target, and a small data-status footer. Palette uses near-black, restrained green accents, and soft green-white text. The battery fill is driven by the live dataman value and clamped to 0-100. Missing data remains visibly unavailable rather than fabricated.
+
+The START control still only confirms that the LVGL click event arrived; it does not launch a terminal app or reboot the watch. This is a source/UI refinement, not a verified installable S4 41 mm face. Lua syntax CI and an actual device package/runtime test are still required.

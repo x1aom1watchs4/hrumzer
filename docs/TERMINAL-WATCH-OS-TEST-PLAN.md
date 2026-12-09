@@ -127,3 +127,34 @@ Onboarding uses the upstream new-device.mjs command with the existing watchs4-41
 
 
 CI note (2026-12-09): First executed F1 workflow run reached dependency/toolchain setup and failed because git apply resolved the patch path relative to the nested toolkit repository. Workflow corrected to use GITHUB_WORKSPACE absolute path; awaiting a run against the corrected commit. No F1 package produced yet.
+
+
+## F1 CI build completed (2026-12-09)
+
+- Workflow run: https://github.com/x1aom1watchs4/hrumzer/actions/runs/48173765640
+- Result: success; all steps completed including onboarding, face generation, F1 packaging, and artifact upload.
+- Generated file: calib-watchs4-41-f1-geometry.bin
+- Compiler log: 466x466, 15.6 KiB, 1 element.
+- Generated profile: watchs4-41; generator reports 8 experimental faces and 10 pages, IDs 830000101 through 830000108.
+- Artifact: terminal-watch-os-s4-41-global-f1-experimental (ID 16224340525), expires 2026-12-22; ZIP SHA-256 2d7cdb9deeedd8c95795f3345f82eeed837f14bec7452c0b9d0c06eb0b8dbf39.
+- The owner supplied a photograph showing the F1 Geometry calibration face displayed on the physical watch. This is evidence that this test face was accepted/displayed, but not that geometry is calibrated or that other face types/Lua work.
+- Next calibration procedure per upstream kit: capture the F1 screen; then continue through the remaining calibration faces in batches, photograph them, and run measure_face.py for watchs4-41. Only after measurements and documentation should the profile be marked verified.
+- No system firmware changes were made. Do not treat F1 as the final TERMINAL face.
+
+
+## Generic EasyFace S4 port audit (2026-12-09)
+
+A second public Lua watchface project, `hassan-xsf/band-face-pack`, contains a Windows EasyFace build script and a generic `watchs4` port for 466×466 round screens. Its README explicitly labels the S4 port Beta and says it has not been tried on that watch. Its `port/port.py` maps generic `watchs4` to DeviceType 462. This does not distinguish S4 41 mm (O63) from the larger S4 model and is not evidence that 462 works on M2502W1. Do not copy it into the 41 mm profile or install the generic package as if verified.
+
+Sources:
+- https://github.com/hassan-xsf/band-face-pack#which-watches
+- https://github.com/hassan-xsf/band-face-pack/blob/main/port/port.py
+- https://github.com/hassan-xsf/band-face-pack/blob/main/src/wf_lua_stride/module.fprj
+- https://github.com/m0tral/EasyFace/releases/tag/v4.51
+
+The EasyFace v4.51 release contains a Gen2 compiler archive, but release notes do not mention O63/41 mm. The compiler release does not resolve the missing device profile. Full audit: [TERMINAL-S4-41-EASYFACE-PORT-AUDIT.md](TERMINAL-S4-41-EASYFACE-PORT-AUDIT.md).
+
+Decision: keep `watchs4-41.face.device_type` unresolved. TERMINAL Lua source remains syntax-checked; the old F6 artifact is calibration-only and does not contain the latest polished UI. No generic 462 package is being generated for this target.
+
+
+- 2026-12-09: F6 experimental packaging now injects `native/terminal-face/app/lua/main.lua` into the generated F6 project, removes the calibration overlay widgets, and builds a minimal black face preview with a prominent START control. This remains an experimental S4 41 mm package; START is touch-test only and no reboot/app launch is implemented.
