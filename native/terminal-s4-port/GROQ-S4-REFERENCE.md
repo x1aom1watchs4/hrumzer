@@ -17,21 +17,29 @@ Source: https://t.me/s/mi_watch_news (m0tral community/news channel; post headed
 
 This is evidence that m0tral has delivered a native application for the **classic S4** firmware builds above. It is not evidence that the S4 41 mm M2502W1 / O63 shares the same CPU, ELF ABI, Package Manager structures, memory map, or firmware APIs.
 
-## Public source availability
+## Public source availability audit
 
-The public m0tral/MiWatchNativeApps repository currently exposes WatchS3/, mb10pro/, common/, and platform/ source trees. Its README documents the S3 and MB10 Pro native-module implementations. The Groq app implementation/source is not present in that repository tree.
+- The public `m0tral/MiWatchNativeApps` repository exposes `WatchS3/`, `mb10pro/`, `common/`, and `platform/` source trees. Its README documents native-module examples for Watch S3 and Smart Band 10 Pro. The Groq implementation is not present in this repository tree.
+- `m0tral/MiWatchHyperOSApps` describes Vela/HyperOS app samples for S1 Pro, MB8 Pro, RW4, S3, MB9 and MB9 Pro. Its public top-level device folders are `mb8pro/` and `rw4/`; it does not currently expose a classic S4 Groq implementation.
+- `m0tral/WatchSDK` describes a Mi Band 8 Pro phone-to-band communication SDK. It is not a native S4 app ABI reference.
+- A public GitHub code search for `Groq` under the m0tral account returned no indexed code results at the time of this audit. This does not rule out release packages or source shared outside GitHub.
 
-Reference: https://github.com/m0tral/MiWatchNativeApps
+References:
+- https://github.com/m0tral/MiWatchNativeApps
+- https://github.com/m0tral/MiWatchHyperOSApps
+- https://github.com/m0tral/WatchSDK
+- https://github.com/search?q=Groq+user%3Am0tral&type=code
 
-Therefore Groq is presently a **behavioral/platform precedent**, not a source-code donor we can directly port. Do not copy binaries, firmware addresses, or undocumented structures from the classic S4 release into O63.
+Therefore Groq is presently a **behavioral/platform precedent**, not a source-code donor we can directly port from the public repositories inspected. Do not copy binaries, firmware addresses, or undocumented structures from the classic S4 release into O63.
 
 ## How this changes TERMINAL's donor strategy
 
 - **Classic S4 Groq:** strongest same-product-family precedent for a native app running on an S4 firmware. Use it to guide the questions we need to answer about app registration, networking/UI behavior, and supported firmware variants, but do not assume the 41 mm target has the same ABI.
-- **Watch S3 native-app source:** best currently public source-level donor in m0tral's repository. Its registration, launcher, page lifecycle, notification, and LVGL-thread examples remain useful as patterns only.
+- **Watch S3 native-app source:** best currently public source-level donor in m0tral's repositories. Its registration, launcher, page lifecycle, notification, and LVGL-thread examples remain useful as patterns only.
 - **Smart Band 10 Pro:** secondary reference for the alternate app/page ABI and build setup.
+- **Vela/HyperOS JS samples and WatchSDK:** separate app/communication technologies; they are not interchangeable with the NuttX native-module ABI.
 
-The implementation strategy is now split deliberately: use classic S4 Groq as evidence that the app concept exists on the S4 family, and use the published Watch S3 code as a readable implementation reference while independently validating every O63 binding.
+The implementation strategy is split deliberately: use classic S4 Groq as evidence that the app concept exists on the S4 family, and use the published Watch S3 code as a readable native-module implementation reference while independently validating every O63 binding.
 
 ## Target-specific unknowns
 
