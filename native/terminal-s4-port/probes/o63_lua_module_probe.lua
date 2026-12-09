@@ -17,11 +17,17 @@ local results = {}
 
 for _, name in ipairs(module_names) do
     local ok, value = pcall(require, name)
+    local error_message = nil
+
+    if not ok then
+        error_message = tostring(value)
+    end
+
     results[#results + 1] = {
         name = name,
         available = ok,
         returned_type = ok and type(value) or nil,
-        error = ok and nil or tostring(value),
+        error = error_message,
     }
 end
 
