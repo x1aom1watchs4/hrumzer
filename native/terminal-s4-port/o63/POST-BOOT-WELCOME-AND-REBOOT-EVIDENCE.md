@@ -43,3 +43,12 @@ These are platform-independent orchestration contracts. They do not call a real 
 Do not wire guessed S3 addresses, shell commands, raw memory writes, boot scripts, or firmware patches into the O63 path. Before enabling automatic reboot or post-boot UI, obtain target-specific evidence for the reboot interface, persistent storage, startup entry point, and LVGL/UI API. Prefer a reversible manually launched test first.
 
 Until then, the honest state is: **flow and tests implemented; hardware adapter blocked by missing O63 API evidence.**
+
+
+## Latest automated verification
+
+GitHub Actions run [48369676782](https://github.com/x1aom1watchs4/hrumzer/actions/runs/48369676782) completed successfully on the current port branch. The job passed both:
+- Host-test portable TERMINAL registration flow.
+- Host-test one-shot post-boot welcome flow.
+
+This verifies the portable state machines only. It does not change the O63 hardware-adapter status above.
