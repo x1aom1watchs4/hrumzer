@@ -86,9 +86,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cc -std=c11 -Wall -Wextra -Werror \\
-            -Inative/terminal-s4-port/o63 \\
-            native/terminal-s4-port/o63/terminal_boot_welcome.c \\
-            native/terminal-s4-port/o63/tests/boot_welcome_test.c \\
+          cc -std=c11 -Wall -Wextra -Werror \
+            -Inative/terminal-s4-port/o63 \
+            native/terminal-s4-port/o63/terminal_boot_welcome.c \
+            native/terminal-s4-port/o63/tests/boot_welcome_test.c \
             -o /tmp/terminal-boot-welcome-test
           /tmp/terminal-boot-welcome-test
