@@ -149,6 +149,7 @@ jobs:
           grep -q '"terminal-minimal-fallback"' "$F6_DIR/layout.json"
           test -n "$(find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -print -quit)"
           cp "$F6_DIR"/dist/*.bin artifacts/
+          cp "$F6_DIR"/preview.png artifacts/terminal-watch-os-preview.png
           cp devices/watchs4-41/device.json artifacts/
 
       - name: Upload experimental Lua F6 artifact
