@@ -26,7 +26,7 @@ local function label(x, y, w, h, value, size, color, align)
         text = value,
         text_color = color,
         text_font = lvgl.Font("misansw regular", size),
-        bg_opa = lvgl.OPA(0),
+        bg_color = BLACK,\n        bg_opa = lvgl.OPA(100),
         border_width = 0,
         pad_all = 0
     }
