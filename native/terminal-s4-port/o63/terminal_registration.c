@@ -9,42 +9,69 @@ static int spec_is_valid(const terminal_app_spec_t *spec)
            spec->icon_path != 0 && spec->icon_path[0] != '\0';
 }
 
-int terminal_register_app(const terminal_platform_ops_t *ops,
-                          const terminal_app_spec_t *spec)
+static void registration_ui_task(void *task_context)
 {
+    terminal_registration_session_t *session =
+        (terminal_registration_session_t *)task_context;
+    const terminal_platform_ops_t *ops = session->ops;
+    const terminal_app_spec_t *spec = session->spec;
     int found;
-
-    if (ops == 0 || !spec_is_valid(spec) ||
-        ops->find_app == 0 || ops->install_app == 0 ||
-        ops->refresh_launcher == 0 ||
-        ops->post_install_notification == 0 ||
-        ops->reboot_watch == 0) {
-        return TERMINAL_REGISTRATION_INVALID;
-    }
 
     found = ops->find_app(ops->context, spec->app_id);
     if (found < 0) {
-        return TERMINAL_REGISTRATION_LOOKUP_FAILED;
+        session->result = TERMINAL_REGISTRATION_LOOKUP_FAILED;
+        session->completed = 1;
+        return;
     }
     if (found > 0) {
-        /* Do not reboot repeatedly if TERMINAL is already registered. */
-        return TERMINAL_REGISTRATION_ALREADY_PRESENT;
+        session->result = TERMINAL_REGISTRATION_ALREADY_PRESENT;
+        session->completed = 1;
+        return;
     }
 
     if (ops->install_app(ops->context, spec) != 0) {
-        return TERMINAL_REGISTRATION_INSTALL_FAILED;
+        session->result = TERMINAL_REGISTRATION_INSTALL_FAILED;
+        session->completed = 1;
+        return;
     }
 
-    /* Installation is committed; do not reboot on a partial UI/notice failure. */
-    if (ops->refresh_launcher(ops->context) != 0) {
-        return TERMINAL_REGISTRATION_PARTIAL;
-    }
-    if (ops->post_install_notification(ops->context, spec) != 0) {
-        return TERMINAL_REGISTRATION_PARTIAL;
-    }
-    if (ops->reboot_watch(ops->context) != 0) {
-        return TERMINAL_REGISTRATION_REBOOT_FAILED;
+    /* Never reboot after a partial launcher or notification failure. */
+    if (ops->refresh_launcher(ops->context) != 0 ||
+        ops->post_install_notification(ops->context, spec) != 0) {
+        session->result = TERMINAL_REGISTRATION_PARTIAL;
+        session->completed = 1;
+        return;
     }
 
-    return TERMINAL_REGISTRATION_OK;
+    session->result = ops->reboot_watch(ops->context) == 0
+        ? TERMINAL_REGISTRATION_OK
+        : TERMINAL_REGISTRATION_REBOOT_FAILED;
+    session->completed = 1;
+}
+
+int terminal_register_app(const terminal_platform_ops_t *ops,
+                          const terminal_app_spec_t *spec,
+                          terminal_registration_session_t *session)
+{
+    if (ops == 0 || !spec_is_valid(spec) || session == 0 ||
+        ops->schedule_ui_task == 0 || ops->find_app == 0 ||
+        ops->install_app == 0 || ops->refresh_launcher == 0 ||
+        ops->post_install_notification == 0 || ops->reboot_watch == 0) {
+        return TERMINAL_REGISTRATION_INVALID;
+    }
+
+    session->ops = ops;
+    session->spec = spec;
+    session->result = TERMINAL_REGISTRATION_PENDING;
+    session->completed = 0;
+
+    if (ops->schedule_ui_task(ops->context, registration_ui_task, session) != 0) {
+        session->result = TERMINAL_REGISTRATION_SCHEDULE_FAILED;
+        session->completed = 1;
+        return session->result;
+    }
+
+    return session->completed
+        ? session->result
+        : TERMINAL_REGISTRATION_PENDING;
 }
