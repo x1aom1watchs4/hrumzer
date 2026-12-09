@@ -1,103 +1,85 @@
--- TERMINAL WATCH OS — S4 41 mm experimental Lua face
--- START is a touch-test only. It does not reboot the watch or launch an app.
+-- TERMINAL WATCH OS / CONSOLE HUD
+-- Experimental Vela Lua face for S4 41 mm. START is touch-test only.
 
 local lvgl = require("lvgl")
-local width = lvgl.HOR_RES()
-local height = lvgl.VER_RES()
-local active_subscriptions = {}
-
-local BLACK = 0x000000
-local WHITE = 0xE8FFF0
-local GREEN = 0x65FF9A
-local MUTED = 0x71927D
-local DIM = 0x183A28
+local W, H = lvgl.HOR_RES(), lvgl.VER_RES()
+local BLACK, WHITE = 0x020805, 0xE8FFF0
+local GREEN, MUTED, DIM = 0x65FF9A, 0x71927D, 0x24523A
 
 local screen = lvgl.Object(nil, {
-    w = width, h = height,
-    bg_color = BLACK, bg_opa = lvgl.OPA(100),
+    w = W, h = H, bg_color = BLACK, bg_opa = lvgl.OPA(100),
     border_width = 0, pad_all = 0
 })
 screen:clear_flag(lvgl.FLAG.SCROLLABLE)
 
-local function label(x, y, w, h, value, size, color, align)
+local function text(x, y, w, h, value, size, color, align)
     return screen:Label {
         x = x, y = y, w = w, h = h,
         align = align or lvgl.ALIGN.CENTER,
-        text = value,
-        text_color = color,
+        text = value, text_color = color,
         text_font = lvgl.Font("misansw regular", size),
-        bg_color = BLACK,
-        bg_opa = lvgl.OPA(100),
-        border_width = 0,
-        pad_all = 0
+        bg_opa = lvgl.OPA(0), border_width = 0, pad_all = 0
     }
 end
 
--- Dynamic text is rendered by Lua over a matching static terminal skin.
-label(32, 54, width - 64, 24, "TERMINAL WATCH OS", 15, GREEN)
-local time_label = label(26, 132, width - 52, 94, "--:--", 76, WHITE)
-local date_label = label(46, 218, width - 92, 24, "--.--.----", 15, MUTED)
+-- Compact header and system identity
+local clock = text(44, 132, 260, 82, "--:--", 66, WHITE)
+local date = text(58, 211, 210, 22, "--/--", 16, GREEN)
+local battery = text(310, 153, 100, 34, "--%", 25, GREEN)
+local status = text(48, 390, 370, 18, "CORE READY  /  IDLE", 11, MUTED)
 
-local button = screen:Label {
-    x = math.floor((width - 292) / 2),
-    y = 273, w = 292, h = 82,
-    align = lvgl.ALIGN.CENTER,
-    text = "START",
-    text_color = BLACK,
-    text_font = lvgl.Font("misansw regular", 31),
-    bg_color = GREEN,
-    bg_opa = lvgl.OPA(100),
-    border_width = 0,
-    radius = 41,
-    pad_all = 8
+-- Command button is deliberately a small console control, not the old giant pill.
+local command = screen:Label {
+    x = 68, y = 302, w = 330, h = 58,
+    align = lvgl.ALIGN.CENTER, text = "> START",
+    text_color = GREEN,
+    text_font = lvgl.Font("misansw regular", 24),
+    bg_color = BLACK, bg_opa = lvgl.OPA(100),
+    border_color = GREEN, border_width = 2,
+    radius = 8, pad_all = 6
 }
-button:add_flag(lvgl.FLAG.CLICKABLE)
-
-local battery_label = label(44, 377, width - 88, 20, "BAT --%", 13, GREEN)
-local status_label = label(44, 401, width - 88, 18, "SYSTEM READY", 11, MUTED)
-
-button:onevent(lvgl.EVENT.CLICKED, function()
-    -- Honest feedback only: no documented third-party reboot/launch API here.
-    button:set { text = "PRESSED" }
-    status_label:set { text = "TOUCH RECEIVED" }
+command:add_flag(lvgl.FLAG.CLICKABLE)
+command:onevent(lvgl.EVENT.CLICKED, function()
+    command:set { text = "> RECEIVED" }
+    status:set { text = "INPUT RECEIVED  /  NO SYSTEM ACTION" }
 end)
 
-local values = { hour = nil, minute = nil, day = nil, month = nil, year = nil }
+local values = { hour = nil, minute = nil, day = nil, month = nil }
 local function decode(raw)
     if type(raw) ~= "number" or raw == 2147483647 then return nil end
     return raw // 256
 end
 
 local function subscribe(key, target, callback)
-    local ok, token = pcall(dataman.subscribe, key, target, function(obj, raw)
+    pcall(dataman.subscribe, key, target, function(_, raw)
         local value = decode(raw)
         if value ~= nil then callback(value) end
     end)
-    if ok and token ~= nil then
-        active_subscriptions[#active_subscriptions + 1] = token
-    end
 end
 
-local ok_module, dataman = pcall(require, "dataman")
-if ok_module and type(dataman) == "table" and type(dataman.subscribe) == "function" then
-    local function update_time()
-        if values.hour ~= nil and values.minute ~= nil then
-            time_label:set { text = string.format("%02d:%02d", values.hour, values.minute) }
-        end
-    end
-    local function update_date()
-        if values.day ~= nil and values.month ~= nil then
-            date_label:set { text = string.format("%02d.%02d", values.day, values.month) }
-        end
-    end
-    subscribe("timeHour", time_label, function(v) values.hour = v; update_time() end)
-    subscribe("timeMinute", time_label, function(v) values.minute = v; update_time() end)
-    subscribe("dateDay", date_label, function(v) values.day = v; update_date() end)
-    subscribe("dateMonth", date_label, function(v) values.month = v; update_date() end)
-    subscribe("systemStatusBattery", battery_label, function(v)
+local ok, dm = pcall(require, "dataman")
+if ok and type(dm) == "table" and type(dm.subscribe) == "function" then
+    dataman = dm
+    subscribe("timeHour", clock, function(v)
+        values.hour = v
+        if values.minute ~= nil then clock:set { text = string.format("%02d:%02d", values.hour, values.minute) } end
+    end)
+    subscribe("timeMinute", clock, function(v)
+        values.minute = v
+        if values.hour ~= nil then clock:set { text = string.format("%02d:%02d", values.hour, values.minute) } end
+    end)
+    subscribe("dateDay", date, function(v)
+        values.day = v
+        if values.month ~= nil then date:set { text = string.format("%02d / %02d", values.day, values.month) } end
+    end)
+    subscribe("dateMonth", date, function(v)
+        values.month = v
+        if values.day ~= nil then date:set { text = string.format("%02d / %02d", values.day, values.month) } end
+    end)
+    subscribe("systemStatusBattery", battery, function(v)
         if v < 0 then v = 0 end
         if v > 100 then v = 100 end
-        battery_label:set { text = string.format("BAT %02d%%", v) }
+        battery:set { text = string.format("%02d%%", v) }
     end)
 end
 
