@@ -88,50 +88,67 @@ jobs:
           set -eu
           F6_DIR="$(find tools/face-calib/faces/watchs4-41 -maxdepth 1 -type d -name 'f6-*' | head -n 1)"
           test -n "$F6_DIR"
-          mkdir -p "$F6_DIR/script"
+          mkdir -p "$F6_DIR/script" "$F6_DIR/assets"
           cp native/terminal-face/app/lua/main.lua "$F6_DIR/script/main.lua"
           python - "$F6_DIR" <<'PY'
           import json, pathlib, sys
+          from PIL import Image, ImageDraw, ImageFont
           root = pathlib.Path(sys.argv[1])
+          assets = root / "assets"
+          assets.mkdir(exist_ok=True)
+          # A real bitmap fallback guarantees the large START control is visible
+          # even on firmware where the Lua runtime fails to start.
+          face = Image.new("RGB", (466, 466), "#000000")
+          draw = ImageDraw.Draw(face)
+          try:
+              button_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
+          except OSError:
+              button_font = ImageFont.load_default()
+          draw.rounded_rectangle((83, 265, 383, 365), radius=50, fill="#65ff9a")
+          draw.text((233, 315), "START", fill="#000000", font=button_font, anchor="mm")
+          face.save(assets / "bg.png")
           layout_path = root / "layout.json"
           layout = json.loads(layout_path.read_text())
-          layout["normal"] = {"background": "#000000", "widgets": []}
+          layout["normal"] = {
+              "background": "#000000",
+              "widgets": [{
+                  "id": "terminal-start-fallback",
+                  "type": "image",
+                  "asset": "assets/bg.png",
+                  "x": 0, "y": 0, "z": 0,
+                  "allowOverlap": True
+              }]
+          }
           layout.pop("aod", None)
-          layout_path.write_text(json.dumps(layout, indent=2) + "\n")
+          layout_path.write_text(json.dumps(layout, indent=2) + "\\n")
           manifest_path = root / "manifest.json"
           manifest = json.loads(manifest_path.read_text())
           manifest["name"] = "TERMINAL WATCH OS Minimal"
-          manifest["description"] = "Experimental minimalist Lua watchface for Xiaomi Watch S4 41 mm Global. START is touch-test only."
+          manifest["description"] = "Minimalist black face with oversized START and Lua clock overlay. START is touch-test only."
           manifest["output"] = "terminal-watch-os-s4-41-minimal"
-          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
-          from PIL import Image, ImageDraw, ImageFont
-          preview = Image.new("RGB", (466, 466), "#000000")
-          draw = ImageDraw.Draw(preview)
-          try:
-              title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
-              clock_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 76)
-              button_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 28)
-              small_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
-          except OSError:
-              title_font = clock_font = button_font = small_font = ImageFont.load_default()
-          draw.text((233, 82), "TERMINAL", fill="#65ff9a", font=title_font, anchor="mm")
-          draw.text((233, 194), "12:45", fill="#f2fff6", font=clock_font, anchor="mm")
-          draw.text((233, 253), "09 / 12", fill="#779182", font=small_font, anchor="mm")
-          draw.text((233, 286), "BATTERY  --%", fill="#779182", font=small_font, anchor="mm")
-          draw.rounded_rectangle((108, 325, 358, 397), radius=36, fill="#65ff9a")
-          draw.text((233, 361), "START", fill="#000000", font=button_font, anchor="mm")
-          preview.save(root / "preview.png")
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
+          # The packer uses preview.png for the watchface preview and embeds
+          # script/main.lua as an element_script when present.
+          face.save(root / "preview.png")
           PY
+          grep -q 'text = "START"' "$F6_DIR/script/main.lua"
+          test -s "$F6_DIR/assets/bg.png"
+          test -s "$F6_DIR/preview.png"
 
       - name: Package F6 Lua only
         run: |
+          set -eu
           F6_DIR="$(find tools/face-calib/faces/watchs4-41 -maxdepth 1 -type d -name 'f6-*' | head -n 1)"
           test -n "$F6_DIR"
           test -f "$F6_DIR/manifest.json"
           mkdir -p artifacts
           vendor/band10-toolkit/node_modules/.bin/tsx tools/face-calib/pack.mts "$F6_DIR"
-          find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -exec cp {} artifacts/ \;
-          test -n "$(find artifacts -maxdepth 1 -type f -name '*.bin' -print -quit)"
+          # The packed face must contain both the static START bitmap and Lua script element.
+          grep -q '"type": "element_script"' "$F6_DIR/build/gmf/wfDef.json"
+          grep -q '"terminal-start-fallback"' "$F6_DIR/layout.json"
+          test -s "$F6_DIR/build/gmf/script/main.lua"
+          test -n "$(find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -print -quit)"
+          find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -exec cp {} artifacts/ ;
           cp devices/watchs4-41/device.json artifacts/
 
       - name: Upload experimental Lua F6 artifact
