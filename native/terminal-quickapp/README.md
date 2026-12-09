@@ -24,9 +24,12 @@ This confirms the artifact is structurally packaged and contains the expected ap
 - Xiaomi's Vela FAQ documents local RPK installation through Mi Fitness > Me > About > Debug > Third-Party Apps > Install third app. The same FAQ says the Mi Fitness build for third-party app development is currently provided through Xiaomi's business-group coordination. It does not publish an explicit M2502W1/O63 compatibility guarantee.
 - The package declares the generic device type `watch`; it does not contain a verified O63-specific platform target.
 - Xiaomi's public product documentation confirms the S4 41 mm model and 466×466 display, but does not document third-party Quick App availability for every region/firmware.
-- Public community Vela examples cover several Xiaomi wearables, but that is not proof of this exact watch/firmware combination.
+- Notify for Xiaomi's own compatibility table lists **Watch S4/S4 41mm as Full**. Its VelaJS developer guide explicitly describes uploading a custom `.rpk` through Notify > Device > Third party app. This is the most promising user-facing installation route for this project.
+- Notify's public documentation does not identify the user's exact O63 firmware build (the reported Mi Fitness "device version" 3.2.76 is not independently verified as the system build). So model-family support is documented, while this precise firmware combination remains untested.
 
-Therefore compatibility is **not yet confirmed**. The official route is to use the documented Mi Fitness debug installer only if Xiaomi has enabled it for the user's app/device, or have Xiaomi confirm O63 support for this RPK. No hidden debug-page launch, signature bypass, boot modification, downgrade, or firmware patch is part of this project.
+**Practical installation path to test:** in Notify for Xiaomi, open Device > Third party app and choose the TERMINAL `.rpk` file. If that entry is available and the app accepts the package, proceed only with a basic install/open/uninstall test. If Notify reports unsupported device, unsupported package, or a signature/platform error, stop and capture the exact message; do not try to bypass it.
+
+No hidden debug-page launch, signature bypass, boot modification, downgrade, or firmware patch is part of this project.
 
 ## Current prototype
 
@@ -50,6 +53,8 @@ npm run build
 
 ## Research references
 
+- Notify VelaJS developer guide and RPK installation: https://www.mibandnotify.com/xiaomi-mi-band/notify-xms-app-instructions.php
+- Notify device compatibility table (lists Watch S4/S4 41mm as Full): https://mibandnotify.com/xiaomi-mi-band/
 - Xiaomi Vela JS Quick App FAQ: https://iot.mi.com/vela/quickapp/en/guide/other/faq.html
 - Xiaomi Watch S4 41 mm specifications: https://www.mi.com/global/product/xiaomi-watch-s4-41mm/specs/
 - Vela JS Quick App development guide and CLI: https://github.com/oryonatan/xiaomi-band-development
