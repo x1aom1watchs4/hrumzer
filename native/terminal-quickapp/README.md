@@ -2,39 +2,41 @@
 
 This is the first standalone-app route being evaluated for Xiaomi Watch S4 41 mm (M2502W1 / O63). It is separate from the existing working watchface.
 
-## Why this route
+## Build and package validation
 
-The Vela JS Quick App framework packages apps as RPK files. Xiaomi's official Vela FAQ documents RPK packaging and a Mi Fitness debug workflow for installing a local RPK. The FAQ also says real-device app development is coordinated through Xiaomi's business group.
+The GitHub Actions workflow **TERMINAL Vela Quick App build** completed successfully on 2026-12-09:
 
-Important limitation: the official FAQ does not explicitly certify M2502W1 / O63 or every O63 firmware channel. Public examples for the wider S4 family are useful references, but they do not prove this exact package runs on the 41 mm watch.
+- Workflow: https://github.com/x1aom1watchs4/hrumzer/actions/runs/48321676667
+- Artifact: `terminal-quickapp-rpk`
+- RPK path inside the artifact: `dist/com.terminal.watch.terminal.debug.0.1.1.rpk`
 
-This route is a safer first standalone-app prototype than assuming the Watch S3 native ELF ABI matches O63.
+The downloaded RPK was inspected:
+- ZIP integrity check passed.
+- Required files are present: app entry, page JavaScript, icon, and `META-INF/CERT`.
+- Both manifests identify package `com.terminal.watch.terminal`, display name `TERMINAL`, device type `watch`, minimum platform version `1000`, design width `233`.
+- RPK size: 11,872 bytes.
+- SHA-256: `ff28470ac48aad0a830c5f96f6b8316f48d76fed9b866e45ab1598c8cba4463c`.
+
+This confirms the artifact is structurally packaged and contains the expected app files. It does **not** confirm that Xiaomi's O63 firmware accepts it, that the runtime APIs used by the app are available, or that it launches correctly on M2502W1.
+
+## Compatibility findings
+
+- Xiaomi's Vela FAQ documents local RPK installation through Mi Fitness > Me > About > Debug > Third-Party Apps > Install third app. The same FAQ says the Mi Fitness build for third-party app development is currently provided through Xiaomi's business-group coordination. It does not publish an explicit M2502W1/O63 compatibility guarantee.
+- The package declares the generic device type `watch`; it does not contain a verified O63-specific platform target.
+- Xiaomi's public product documentation confirms the S4 41 mm model and 466×466 display, but does not document third-party Quick App availability for every region/firmware.
+- Public community Vela examples cover several Xiaomi wearables, but that is not proof of this exact watch/firmware combination.
+
+Therefore compatibility is **not yet confirmed**. The official route is to use the documented Mi Fitness debug installer only if Xiaomi has enabled it for the user's app/device, or have Xiaomi confirm O63 support for this RPK. No hidden debug-page launch, signature bypass, boot modification, downgrade, or firmware patch is part of this project.
 
 ## Current prototype
 
-- App package: `com.terminal.watch.terminal`
-- Display name: `TERMINAL`
-- Target layout: round 466×466 screen, Vela design width 233
 - Black background, top label, centered START button, bottom label
 - Tapping START changes the button to OK and displays a local confirmation
 - No reboot, autostart, system notification, network access, boot changes, or native ELF calls
 
-## Build status
-
-The GitHub Actions workflow **TERMINAL Vela Quick App build** completed successfully on 2026-12-09.
-
-- Workflow run: https://github.com/x1aom1watchs4/hrumzer/actions/runs/48321676667
-- Artifact: `terminal-quickapp-rpk`
-- Packaged RPK: `dist/com.terminal.watch.terminal.debug.0.1.1.rpk`
-- The artifact was downloaded and inspected: the RPK contains app manifests, compiled app/page JavaScript, the launcher icon, and build certificate metadata.
-
-The CI build proves that the project can be packaged. It does **not** prove that the package installs or runs on M2502W1 / O63.
-
 ## Device test status
 
-Not installed or tested on the owner's watch. Do not treat this RPK as a verified device build yet.
-
-For any eventual device test, use only a documented installation route supported by the exact device and firmware. First confirm that the app opens and can be uninstalled. Keep the existing watchface unchanged. Do not add reboot, notification, persistence, or system integration until the basic app is verified on-device.
+Not installed or tested on the owner's watch. Keep the existing working watchface unchanged. If Xiaomi's documented installer is available, the first test must be limited to installing, opening, and uninstalling this simple app. Do not add reboot, notification, persistence, or system integration until the basic app is verified on-device.
 
 ## Build locally
 
@@ -49,6 +51,6 @@ npm run build
 ## Research references
 
 - Xiaomi Vela JS Quick App FAQ: https://iot.mi.com/vela/quickapp/en/guide/other/faq.html
+- Xiaomi Watch S4 41 mm specifications: https://www.mi.com/global/product/xiaomi-watch-s4-41mm/specs/
 - Vela JS Quick App development guide and CLI: https://github.com/oryonatan/xiaomi-band-development
 - O63 firmware archive: https://vacuum.mindsolo.net/en/models/miwear.watch.o63
-- Xiaomi Watch S4 41 mm official specifications: https://www.mi.com/global/product/xiaomi-watch-s4-41mm/specs/
