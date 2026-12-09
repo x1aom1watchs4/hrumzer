@@ -133,13 +133,13 @@ jobs:
               }]
           }
           layout.pop("aod", None)
-          layout_path.write_text(json.dumps(layout, indent=2) + "\\n")
+          layout_path.write_text(json.dumps(layout, indent=2) + "\n")
           manifest_path = root / "manifest.json"
           manifest = json.loads(manifest_path.read_text())
           manifest["name"] = "TERMINAL WATCH OS"
           manifest["description"] = "Terminal HUD face with live Lua clock, battery and touch-test START."
           manifest["output"] = "terminal-watch-os-s4-41"
-          manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
           face.save(root / "preview.png")
           PY
           grep -q 'text = "START"' "$F6_DIR/script/main.lua"
