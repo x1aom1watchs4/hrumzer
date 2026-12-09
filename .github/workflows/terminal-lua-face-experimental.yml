@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/terminal-lua-face-experimental.yml"
       - "docs/TERMINAL-WATCH-OS-TEST-PLAN.md"
+      - "native/terminal-face/app/lua/main.lua"
   workflow_dispatch:
     inputs:
       build_f6:
@@ -81,6 +82,46 @@ jobs:
           test -f devices/watchs4-41/device.json
           test -f tools/face-calib/layouts/watchs4-41.json
           python tools/face-calib/gen.py watchs4-41
+
+      - name: Replace calibration demo with TERMINAL minimalist UI
+        run: |
+          set -eu
+          F6_DIR="$(find tools/face-calib/faces/watchs4-41 -maxdepth 1 -type d -name 'f6-*' | head -n 1)"
+          test -n "$F6_DIR"
+          mkdir -p "$F6_DIR/script"
+          cp native/terminal-face/app/lua/main.lua "$F6_DIR/script/main.lua"
+          python - "$F6_DIR" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          layout_path = root / "layout.json"
+          layout = json.loads(layout_path.read_text())
+          layout["normal"] = {"background": "#000000", "widgets": []}
+          layout.pop("aod", None)
+          layout_path.write_text(json.dumps(layout, indent=2) + "\\n")
+          manifest_path = root / "manifest.json"
+          manifest = json.loads(manifest_path.read_text())
+          manifest["name"] = "TERMINAL WATCH OS Minimal"
+          manifest["description"] = "Experimental minimalist Lua watchface for Xiaomi Watch S4 41 mm Global. START is touch-test only."
+          manifest["output"] = "terminal-watch-os-s4-41-minimal"
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
+          from PIL import Image, ImageDraw, ImageFont
+          preview = Image.new("RGB", (466, 466), "#000000")
+          draw = ImageDraw.Draw(preview)
+          try:
+              title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
+              clock_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 76)
+              button_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 28)
+              small_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
+          except OSError:
+              title_font = clock_font = button_font = small_font = ImageFont.load_default()
+          draw.text((233, 82), "TERMINAL", fill="#65ff9a", font=title_font, anchor="mm")
+          draw.text((233, 194), "12:45", fill="#f2fff6", font=clock_font, anchor="mm")
+          draw.text((233, 253), "09 / 12", fill="#779182", font=small_font, anchor="mm")
+          draw.text((233, 286), "BATTERY  --%", fill="#779182", font=small_font, anchor="mm")
+          draw.rounded_rectangle((108, 325, 358, 397), radius=36, fill="#65ff9a")
+          draw.text((233, 361), "START", fill="#000000", font=button_font, anchor="mm")
+          preview.save(root / "preview.png")
+          PY
 
       - name: Package F6 Lua only
         run: |
