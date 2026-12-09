@@ -140,3 +140,18 @@ CI note (2026-12-09): First executed F1 workflow run reached dependency/toolchai
 - The owner supplied a photograph showing the F1 Geometry calibration face displayed on the physical watch. This is evidence that this test face was accepted/displayed, but not that geometry is calibrated or that other face types/Lua work.
 - Next calibration procedure per upstream kit: capture the F1 screen; then continue through the remaining calibration faces in batches, photograph them, and run measure_face.py for watchs4-41. Only after measurements and documentation should the profile be marked verified.
 - No system firmware changes were made. Do not treat F1 as the final TERMINAL face.
+
+
+## Generic EasyFace S4 port audit (2026-12-09)
+
+A second public Lua watchface project, `hassan-xsf/band-face-pack`, contains a Windows EasyFace build script and a generic `watchs4` port for 466×466 round screens. Its README explicitly labels the S4 port Beta and says it has not been tried on that watch. Its `port/port.py` maps generic `watchs4` to DeviceType 462. This does not distinguish S4 41 mm (O63) from the larger S4 model and is not evidence that 462 works on M2502W1. Do not copy it into the 41 mm profile or install the generic package as if verified.
+
+Sources:
+- https://github.com/hassan-xsf/band-face-pack#which-watches
+- https://github.com/hassan-xsf/band-face-pack/blob/main/port/port.py
+- https://github.com/hassan-xsf/band-face-pack/blob/main/src/wf_lua_stride/module.fprj
+- https://github.com/m0tral/EasyFace/releases/tag/v4.51
+
+The EasyFace v4.51 release contains a Gen2 compiler archive, but release notes do not mention O63/41 mm. The compiler release does not resolve the missing device profile. Full audit: [TERMINAL-S4-41-EASYFACE-PORT-AUDIT.md](TERMINAL-S4-41-EASYFACE-PORT-AUDIT.md).
+
+Decision: keep `watchs4-41.face.device_type` unresolved. TERMINAL Lua source remains syntax-checked; the old F6 artifact is calibration-only and does not contain the latest polished UI. No generic 462 package is being generated for this target.
