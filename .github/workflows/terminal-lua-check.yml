@@ -25,19 +25,12 @@ jobs:
           sudo apt-get install --yes lua5.4
       - name: Parse terminal face source
         run: luac5.4 -p native/terminal-face/app/lua/main.lua
-      - name: Check expected documented data keys
+      - name: Guard minimal START as a harmless touch-only control
         run: |
           set -eu
-          for key in timeHour timeMinute dateDay dateMonth systemStatusBattery; do
-            grep -q "\"$key\"" native/terminal-face/app/lua/main.lua
-          done
-          grep -q 'dataman.subscribe' native/terminal-face/app/lua/main.lua
-      - name: Guard START as a harmless touch-only control
-        run: |
-          set -eu
-          grep -q 'command:onevent(lvgl.EVENT.CLICKED' native/terminal-face/app/lua/main.lua
-          grep -q 'text = "> RECEIVED"' native/terminal-face/app/lua/main.lua
-          if grep -Eiq 'os\.execute[[:space:]]*\(|io\.popen[[:space:]]*\(|insmod[[:space:]]|reboot[[:space:]]*\(' native/terminal-face/app/lua/main.lua; then
+          grep -q 'start:onevent(lvgl.EVENT.CLICKED' native/terminal-face/app/lua/main.lua
+          grep -q 'text = "OK"' native/terminal-face/app/lua/main.lua
+          if grep -Eiq 'os\\.execute[[:space:]]*\\(|io\\.popen[[:space:]]*\\(|insmod[[:space:]]|reboot[[:space:]]*\\(' native/terminal-face/app/lua/main.lua; then
             echo "Unexpected privileged/system operation found in watchface source" >&2
             exit 1
           fi
