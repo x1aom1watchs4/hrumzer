@@ -68,3 +68,40 @@ The phone-side protocol may support install/launch from a companion app, but tha
 - Do not treat the device catalog feature flag as proof that every firmware region/build accepts every package.
 - Keep package install, installed-list verification and launch as separate observable stages.
 - Preserve the existing working watchface until the handoff API is verified.
+
+
+## Follow-up: exact OronBox install/launch implementation (pinned revision)
+
+Inspected the implementation files at OronBox revision `ca4b604c8a7b211dc53c821e541fb77c550d6842`:
+
+- `XiaomiInstallSystem.installApp(Uint8List packageBytes, {String? packageName, ...})` sends `THIRDPARTY_APP / PREPARE_INSTALL_APP`, checks `PrepareStatus.READY`, transfers the RPK bytes through `MassDataType.thirdPartyApp` (value 64), waits for `REPORT_INSTALL_RESULT`, and refreshes the installed-app list.
+- `XiaomiInfoSystem.fetchInstalledApps()` separately queries the system app list using `GET_ORDERED_APP_LIST`; this is not the same as the third-party package list.
+- `XiaomiThirdpartyAppSystem.launchApp(ThirdpartyAppInfo app, String page)` sends `LAUNCH_APP` with package name, fingerprint and URI.
+- `XiaomiThirdpartyAppSystem.uninstallApp(...)` sends `REMOVE_APP`.
+
+Pinned source files:
+- https://github.com/OronCanopy/OronBox/blob/ca4b604c8a7b211dc53c821e541fb77c550d6842/lib/src/device/xiaomi/systems/install_system.dart
+- https://github.com/OronCanopy/OronBox/blob/ca4b604c8a7b211dc53c821e541fb77c550d6842/lib/src/device/xiaomi/systems/info_system.dart
+- https://github.com/OronCanopy/OronBox/blob/ca4b604c8a7b211dc53c821e541fb77c550d6842/lib/src/device/xiaomi/systems/thirdparty_app_system.dart
+
+### Integration caveats before writing a companion
+
+- OronBox's current `installApp` implementation uses a hard-coded protocol `versionCode = 114514`; it does not parse the Vela manifest's `versionCode`. A companion must not assume these values are interchangeable.
+- Launch requires the package fingerprint from the installed third-party-app record. A package name alone is insufficient.
+- The package-launch URI is a separate argument; the existing prototype's route `hap://app/com.terminal.watch.terminal/pages/index/index` has not yet been validated against an actual O63 install record.
+- `fetchInstalledApps()` reads the ordered system launcher list. A separate third-party-app inventory response is required to verify package installation and obtain its fingerprint.
+- The OronBox implementation proves a phone-side protocol path in that codebase, but it does not expose a Lua watchface callback or an API for a watchface to invoke the phone-side installer.
+
+### Concrete next implementation slice
+
+A phone-side companion can be built around the OronBox Xiaomi device systems with this observable sequence:
+
+1. Connect to the paired O63 through the supported BLE session.
+2. Read device model/firmware and reject an unrecognized device rather than guessing.
+3. Read the third-party installed-app inventory.
+4. Install the selected TERMINAL RPK and wait for an explicit `INSTALL_SUCCESS`.
+5. Re-read installed-app inventory and verify exact package name plus fingerprint.
+6. Launch using the fingerprint and a route confirmed by the package/runtime.
+7. Keep uninstall as a rollback action.
+
+This is a distinct phone-initiated installation path. It does not satisfy the watchface-only START flow until a documented watchface-to-phone handoff is found. No phone companion has been built or tested on the user's watch yet.
