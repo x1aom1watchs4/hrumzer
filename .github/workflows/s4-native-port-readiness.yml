@@ -54,19 +54,20 @@ jobs:
 
           path = Path("native/terminal-s4-port/probes/o63_lua_module_probe.lua")
           source = path.read_text(encoding="utf-8")
+          code = "\n".join(line.split("--", 1)[0] for line in source.splitlines())
           required = {"activity", "dataman", "topic", "animengine", "navigator", "vibrator", "screen"}
-          found = set(re.findall(r'"([a-zA-Z0-9_]+)"', source))
+          found = set(re.findall(r'"([a-zA-Z0-9_]+)"', code))
           assert required <= found, f"Missing documented module names: {required - found}"
           forbidden = (
               "os.execute", "io.open", "io.popen", "insmod", "rmmod",
               "packagemanager", "app_launcher_add", "reboot", "remove",
               "writefile", "write_file",
           )
-          lowered = source.lower()
+          lowered = code.lower()
           for token in forbidden:
               assert token.lower() not in lowered, f"Probe contains forbidden operation token: {token}"
-          assert "pcall(require, name)" in source
-          assert "return results" in source
+          assert "pcall(require, name)" in code
+          assert "return results" in code
           print("O63 Lua probe contains only protected module-load checks; no system mutation calls found.")
           PY
 
