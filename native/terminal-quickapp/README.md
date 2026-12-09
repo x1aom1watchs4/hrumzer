@@ -85,3 +85,21 @@ npm run build
 - Xiaomi Watch S4 41 mm specifications: https://www.mi.com/global/product/xiaomi-watch-s4-41mm/specs/
 - Vela JS Quick App development guide and CLI: https://github.com/oryonatan/xiaomi-band-development
 - O63 firmware archive: https://vacuum.mindsolo.net/en/models/miwear.watch.o63
+
+## Build 0.3.0 — local console shell
+
+The app UI is now a compact standalone console screen with three working local actions:
+- `STATUS` displays the app's local sandbox status and target label.
+- `HELP` lists the available local commands.
+- `CLEAR` clears the output panel.
+
+These actions are deliberately confined to the Quick App sandbox. They do not execute operating-system commands, change firmware, install native modules, send notifications, or reboot the watch.
+
+Package metadata:
+- package: `com.terminal.watch.terminal`
+- display name: `TERMINAL`
+- version: `0.3.0`
+- versionCode: `4`
+
+The build workflow now runs `scripts/validate_rpk.py` after compilation. It checks RPK ZIP integrity, package/name/version metadata, and the embedded `META-INF/CERT` entry, then prints the SHA-256 digest. This is package validation only, not a signature-bypass mechanism or proof of O63 runtime compatibility.
+
