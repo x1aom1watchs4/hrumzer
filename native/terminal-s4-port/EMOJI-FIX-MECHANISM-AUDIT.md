@@ -75,3 +75,20 @@ The user's Mi Fitness "device version" value 3.2.76 is not a verified firmware i
 5. Keep reboot as the final stage, after reversible app registration and persistence tests.
 
 No boot files, system resources, firmware partitions, or watch settings were modified by this research.
+
+## Additional Lua-runtime evidence found during follow-up (2026-12-09)
+
+A separate public Xiaomi Lua-watchface developer reference describes the modern NuttX/LVGL watchface runtime as having filesystem access and an `os.execute` bridge. It documents that `SCRIPT_PATH` is read/write, but that directory belongs to the watchface and its data is removed when the watchface is removed. This is important because it rules out treating ordinary watchface-local settings as the persistent storage needed by TERMINAL.
+
+The same reference explicitly warns that `os.execute` is unsandboxed, blocks the Lua thread, and can trigger watchdog restarts; it also documents raw RAM-write and read/write system-mount examples as dangerous. Those operations are not part of this project and are not to be used as an installation recipe.
+
+The pinned m0tral Lua source search independently finds `os.execute` examples only in MiBand9 TempControl files (`memory.lua` and `watchVersion.lua`). No S4 41 mm / O63 implementation was found in the searched source tree. Thus this adds evidence for a general Lua runtime capability on some Xiaomi devices, but does not establish exact O63 behavior or reveal the Emoji Fix payload.
+
+Reference: https://github.com/paraflu/hermes-skill-xiaomi-lua-watchface (MIT-licensed community reference; its claims are treated as secondary documentation, not device-specific proof).
+
+## Consequence for the TERMINAL design
+
+- Face-local persistence is insufficient: removing the carrier face removes its private directory.
+- A generic shell bridge is not a safe substitute for a supported installer API, especially when it is undocumented for O63.
+- The Emoji Fix still appears to rely on a system-level persistent change, but its implementation remains opaque.
+- TERMINAL's next engineering milestone is an O63-specific, documented persistence/registration contract. Until that exists, we can build and validate the app UI and packaging off-device, but we must not claim a watchface-triggered install or post-reboot app availability.
