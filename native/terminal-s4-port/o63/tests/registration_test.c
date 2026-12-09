@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "terminal_registration.h"
 
 /* Do not use assert(): NDEBUG can silently compile every test away. */
