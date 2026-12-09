@@ -1,9 +1,39 @@
 # TERMINAL WATCH OS — native S4 41 mm port
 
-This folder is reserved for the O63-specific port of m0tral's native Xiaomi-watch app framework.
+Target: Xiaomi Watch S4 41 mm, M2502W1 / O63, Global, reported HyperOS 3.2.76, 466×466.
 
-The full upstream reference is pinned as a Git submodule at `../m0tral-nativeapps` (see `.gitmodules`). Do not copy its S3 or MB10 Pro address tables into this target.
+The complete m0tral reference is pinned as a Git submodule at `../m0tral-nativeapps`. Its source and MIT license are kept intact; see `.gitmodules` and `docs/M0TRAL-NATIVEAPPS-PORT.md`.
 
-The O63 implementation is intentionally not compiled yet: its firmware-specific NuttX, LVGL, Package Manager, launcher, notification, and app/page ABI bindings have not been verified. See [the port plan](../../docs/M0TRAL-NATIVEAPPS-PORT.md).
+## Port status
 
-The first target is a harmless native hello module, followed by app registration + launcher icon + notification. Reboot and persistent autostart are separate later gates.
+- [x] Preserve the working Lua watchface as the existing safe entry point.
+- [x] Pin the complete upstream m0tral project without claiming its S3/MB10 binaries support O63.
+- [x] Add CI that checks out the submodule recursively and verifies the upstream source/license.
+- [ ] Identify the exact firmware build fingerprint and CPU/ELF ABI from a trustworthy device/firmware report.
+- [ ] Verify the O63 NuttX module loader and relocation behavior.
+- [ ] Verify O63 LVGL version and UI-thread dispatch mechanism.
+- [ ] Verify Package Manager app/page ABI and launcher registration.
+- [ ] Verify the system notification API and payload.
+- [ ] Build and test a harmless native diagnostic module.
+- [ ] Register a minimal TERMINAL app and verify it appears in the launcher.
+- [ ] Verify a supported, documented post-boot extension mechanism for this exact firmware.
+- [ ] Only then evaluate persistent startup registration and a one-time install notification.
+
+## Autostart status
+
+**Not implemented.** The upstream examples load modules manually; app registration alone does not make a module persistent. No verified O63/HyperOS 3.2.76 startup hook or supported third-party autostart registration has been established.
+
+This port deliberately does not install boot scripts, replace startup components, or trigger a reboot. A guessed startup hook could leave the watch unable to start normally or make recovery difficult. The existing watchface and its rollback path remain unchanged.
+
+## Porting rules
+
+- Never reuse Watch S3 or MB10 Pro firmware addresses on O63.
+- Never infer app/page structures from model names, screen dimensions, or another firmware.
+- Keep unknown ABI bindings unavailable; do not add callable placeholder addresses.
+- Do not call Xiaomi UI APIs from an unverified thread.
+- Do not include upstream sample code that deletes the current watchface.
+- Do not attempt persistence or reboot until the native app works in a reversible, manually launched test.
+
+## Build check
+
+The workflow `.github/workflows/s4-native-port-readiness.yml` verifies that the pinned upstream source and license are present. It is a source-integrity check only; it does not claim to compile or install an O63 native app.
