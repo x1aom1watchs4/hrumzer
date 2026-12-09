@@ -23,7 +23,7 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 - [x] Record that shell execution is an undocumented, blocking capability in the community reference and is not an approved O63 installer path.
 - [x] Record Xiaomi's official statement that third-party apps are not supported on the S4 family as a stock feature; this project is an unsupported research port.
 - [x] Add a read-only Lua module availability probe based on the published S4 41 mm Vela compatibility table; see [probes/README.md](probes/README.md).
-- [ ] Run the probe on the actual watch and record the results without changing system state.
+- [x] Run the read-only module/export inventory on the actual watch; record module names and exported keys only (not native ABI signatures).
 - [ ] Identify the exact firmware build fingerprint and CPU/ELF ABI from a trustworthy device/firmware report.
 - [ ] Verify the O63 NuttX module loader and relocation behavior.
 - [ ] Verify O63 LVGL version and UI-thread dispatch mechanism.
