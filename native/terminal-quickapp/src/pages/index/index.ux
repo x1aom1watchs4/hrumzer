@@ -3,36 +3,26 @@
     <div class="header">
       <text class="eyebrow">XIAOMI VELA / O63</text>
       <text class="title">TERMINAL</text>
-      <text class="subtitle">STANDALONE APPLICATION</text>
+      <text class="subtitle">LOCAL APP CONSOLE</text>
     </div>
 
     <div class="rule"></div>
 
-    <div class="status-card">
-      <div class="status-row">
-        <text class="status-key">APP STATUS</text>
-        <text class="status-value">{{ appStatus }}</text>
-      </div>
-      <div class="status-row">
-        <text class="status-key">RUNTIME</text>
-        <text class="status-value">VELA QUICK APP</text>
-      </div>
-      <div class="status-row">
-        <text class="status-key">ACCESS</text>
-        <text class="status-value">APP SANDBOX</text>
-      </div>
+    <div class="console">
+      <text class="console-line">TERMINAL OS [0.3.0]</text>
+      <text class="console-line">APP SANDBOX READY</text>
+      <text class="console-line">{{ output }}</text>
     </div>
 
-    <div class="action-area">
-      <div class="start-button" onclick="startSession">
-        <text class="start-label">{{ buttonLabel }}</text>
-      </div>
-      <text class="hint">{{ message }}</text>
+    <div class="actions">
+      <div class="action-button" onclick="showStatus"><text class="action-label">STATUS</text></div>
+      <div class="action-button" onclick="showHelp"><text class="action-label">HELP</text></div>
+      <div class="action-button" onclick="clearOutput"><text class="action-label">CLEAR</text></div>
     </div>
 
     <div class="footer">
-      <text class="footer-line">SYSTEM BRIDGE: NOT CONNECTED</text>
-      <text class="footer-line">BUILD 0.2.0 / O63 PORT</text>
+      <text class="footer-line">LOCAL COMMANDS ONLY</text>
+      <text class="footer-line">NO SYSTEM ACCESS / BUILD 0.3.0</text>
     </div>
   </div>
 </template>
@@ -40,14 +30,16 @@
 <script>
 export default {
   private: {
-    buttonLabel: "START",
-    appStatus: "READY",
-    message: "TAP TO OPEN LOCAL SESSION"
+    output: "> READY. SELECT A COMMAND."
   },
-  startSession() {
-    this.buttonLabel = "OPEN";
-    this.appStatus = "SESSION ACTIVE";
-    this.message = "TERMINAL UI SESSION STARTED";
+  showStatus() {
+    this.output = "> STATUS: APP RUNNING\n> TARGET: O63 / M2502W1\n> MODE: SANDBOXED";
+  },
+  showHelp() {
+    this.output = "> AVAILABLE COMMANDS\n> STATUS - APP STATUS\n> HELP - THIS MESSAGE\n> CLEAR - CLEAR OUTPUT";
+  },
+  clearOutput() {
+    this.output = "> OUTPUT CLEARED.";
   }
 }
 </script>
@@ -59,120 +51,21 @@ export default {
   flex-direction: column;
   align-items: center;
   background-color: #050807;
-  padding-left: 18px;
-  padding-right: 18px;
-  padding-top: 24px;
-  padding-bottom: 18px;
+  padding-left: 15px;
+  padding-right: 15px;
+  padding-top: 20px;
+  padding-bottom: 14px;
 }
-
-.header {
-  width: 100%;
-  align-items: center;
-}
-
-.eyebrow {
-  color: #55d98b;
-  font-size: 9px;
-  letter-spacing: 1px;
-  text-align: center;
-}
-
-.title {
-  color: #f0fff5;
-  font-size: 25px;
-  font-weight: bold;
-  letter-spacing: 2px;
-  margin-top: 5px;
-  text-align: center;
-}
-
-.subtitle {
-  color: #83a493;
-  font-size: 8px;
-  letter-spacing: 1px;
-  margin-top: 3px;
-  text-align: center;
-}
-
-.rule {
-  width: 100%;
-  height: 1px;
-  background-color: #244b36;
-  margin-top: 13px;
-  margin-bottom: 12px;
-}
-
-.status-card {
-  width: 100%;
-  border-width: 1px;
-  border-color: #244b36;
-  border-radius: 9px;
-  padding: 9px;
-  background-color: #0a120e;
-}
-
-.status-row {
-  width: 100%;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 3px;
-  margin-bottom: 3px;
-}
-
-.status-key {
-  color: #72917e;
-  font-size: 8px;
-}
-
-.status-value {
-  color: #c9ffdc;
-  font-size: 8px;
-  font-weight: bold;
-}
-
-.action-area {
-  flex: 1;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-}
-
-.start-button {
-  width: 112px;
-  height: 112px;
-  border-radius: 56px;
-  border-width: 2px;
-  border-color: #55d98b;
-  background-color: #10251a;
-  align-items: center;
-  justify-content: center;
-}
-
-.start-label {
-  color: #eafff0;
-  font-size: 20px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  text-align: center;
-}
-
-.hint {
-  color: #83a493;
-  font-size: 8px;
-  margin-top: 10px;
-  text-align: center;
-}
-
-.footer {
-  width: 100%;
-  align-items: center;
-}
-
-.footer-line {
-  color: #63816e;
-  font-size: 7px;
-  margin-top: 2px;
-  text-align: center;
-}
+.header { width: 100%; align-items: center; }
+.eyebrow { color: #55d98b; font-size: 8px; letter-spacing: 1px; text-align: center; }
+.title { color: #f0fff5; font-size: 23px; font-weight: bold; letter-spacing: 2px; margin-top: 4px; text-align: center; }
+.subtitle { color: #83a493; font-size: 7px; letter-spacing: 1px; margin-top: 2px; text-align: center; }
+.rule { width: 100%; height: 1px; background-color: #244b36; margin-top: 10px; margin-bottom: 9px; }
+.console { width: 100%; flex: 1; border-width: 1px; border-color: #244b36; border-radius: 7px; padding: 8px; background-color: #0a120e; justify-content: flex-start; }
+.console-line { color: #c9ffdc; font-size: 8px; margin-top: 3px; }
+.actions { width: 100%; flex-direction: row; justify-content: space-between; margin-top: 9px; margin-bottom: 8px; }
+.action-button { width: 31%; height: 29px; border-width: 1px; border-color: #55d98b; border-radius: 5px; background-color: #10251a; align-items: center; justify-content: center; }
+.action-label { color: #eafff0; font-size: 8px; font-weight: bold; }
+.footer { width: 100%; align-items: center; }
+.footer-line { color: #63816e; font-size: 6px; margin-top: 2px; text-align: center; }
 </style>
