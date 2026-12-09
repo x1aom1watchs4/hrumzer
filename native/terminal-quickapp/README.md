@@ -1,18 +1,20 @@
 # TERMINAL Vela Quick App prototype
 
-This is the first standalone-app route for Xiaomi Watch S4 41 mm (M2502W1 / O63). It is separate from the existing watchface.
+This is the first standalone-app route being evaluated for Xiaomi Watch S4 41 mm (M2502W1 / O63). It is separate from the existing watchface.
 
 ## Why this route
 
-The Vela JS Quick App framework packages apps as RPK files. The public development guide by oryonatan lists Watch S3/S4 at 466x466 and provides a build/deployment toolchain. The independent WGPro documentation explicitly lists Xiaomi Watch S4 41 mm as supported and describes RPK installation through AstroBox. These are stronger product-family signals than assuming the Watch S3 native ELF ABI matches O63.
+The Vela JS Quick App framework packages apps as RPK files. Xiaomi's official Vela FAQ documents RPK packaging and a Mi Fitness debug workflow for installing a local RPK. The FAQ also says real-device app development is coordinated through Xiaomi's business group. It gives general guidance for adapting an app to a 466×466 screen.
 
-This does not yet prove that every API or every RPK build works on every O63 firmware channel. The first target test is deliberately limited to a standalone screen and local touch feedback.
+Important limitation: the official FAQ does not explicitly certify M2502W1 / O63 or every O63 firmware channel. The public development guide by oryonatan documents a Vela toolchain and examples for Xiaomi wearable devices, but that is not proof that this exact build runs on the owner's watch. No verified WGPro claim is relied on here.
+
+This route is still preferable as a first standalone-app prototype to assuming the Watch S3 native ELF ABI matches O63.
 
 ## Current prototype
 
 - App package: `com.terminal.watch.terminal`
 - Display name: `TERMINAL`
-- Target layout: round 466x466 screen, Vela design width 233
+- Target layout: round 466×466 screen, Vela design width 233
 - Black background, top label, centered START button, bottom label
 - Tapping START changes the button to OK and displays a local confirmation
 - No reboot, autostart, notification, network access, boot changes, or native ELF calls
@@ -37,8 +39,7 @@ For an eventual device test, use only a package built from this repository and a
 
 ## Research references
 
+- Xiaomi Vela JS Quick App FAQ: https://iot.mi.com/vela/quickapp/en/guide/other/faq.html
 - Vela JS Quick App development guide and CLI: https://github.com/oryonatan/xiaomi-band-development
-- Real-device deployment notes for international Mi Fitness: https://github.com/oryonatan/xiaomi-band-development/blob/develop/docs/deployment-real-device.md
-- WGPro supported-device list and RPK installation guide: https://wgpro.typheye.cn/docs/
-- BandBBS S3/S4 resource category: https://www.bandbbs.cn/forums/236/
 - O63 firmware archive: https://vacuum.mindsolo.net/en/models/miwear.watch.o63
+- Xiaomi Watch S4 41 mm official specifications: https://www.mi.com/global/product/xiaomi-watch-s4-41mm/specs/
