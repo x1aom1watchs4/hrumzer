@@ -19,6 +19,8 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 - [x] Record target identity and explicit evidence gaps in O63-FACTS-AND-NEXT-TEST.md.
 - [x] Audit the Lua START/shell-command precedent, distinguish persistent Emoji Fix from reboot-volatile native modules, and document reboot gates in START-REBOOT-RESEARCH.md.
 - [x] Add a separate evidence-vs-inference audit of the Emoji Fix carrier mechanism in EMOJI-FIX-MECHANISM-AUDIT.md.
+- [x] Add a read-only Lua module availability probe based on the published S4 41 mm Vela compatibility table; see [probes/README.md](probes/README.md).
+- [ ] Run the probe on the actual watch and record the results without changing system state.
 - [ ] Identify the exact firmware build fingerprint and CPU/ELF ABI from a trustworthy device/firmware report.
 - [ ] Verify the O63 NuttX module loader and relocation behavior.
 - [ ] Verify O63 LVGL version and UI-thread dispatch mechanism.
