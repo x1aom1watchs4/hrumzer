@@ -1,5 +1,6 @@
 -- TERMINAL WATCH OS — fixed bitmap UI with a transparent touch target.
--- Rebuild of the already working S4 41 mm face; runtime behavior unchanged.
+-- TERMINAL S4 41 mm face build candidate. START remains a visual touch-confirmation only;
+-- no verified O63 installer/reboot bridge is available, so do not claim installation.
 -- Text is rendered into PNG assets so the watch's missing Cyrillic font
 -- cannot produce tofu squares or alter layout.
 local lvgl = require("lvgl")
