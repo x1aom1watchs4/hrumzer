@@ -1,4 +1,5 @@
 -- TERMINAL WATCH OS — fixed bitmap UI with a transparent touch target.
+-- Rebuild of the already working S4 41 mm face; runtime behavior unchanged.
 -- Text is rendered into PNG assets so the watch's missing Cyrillic font
 -- cannot produce tofu squares or alter layout.
 local lvgl = require("lvgl")
