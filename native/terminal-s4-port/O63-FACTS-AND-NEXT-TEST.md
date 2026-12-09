@@ -26,6 +26,25 @@
 
 The public m0tral project documents NuttX + LVGL native modules for Watch S3 and Smart Band 10 Pro, not O63. Its own README says the modules are manually loaded and are lost after reboot. The AstroBox catalogue's `chip: bes` entry is a family-level clue, not enough to select a CPU target or ABI.
 
+## Community findings: BandBBS / Mi Fan community (2026-12-09)
+
+The Chinese BandBBS community has a dedicated Xiaomi Watch S4 41 mm firmware resource. It identifies the package as official firmware version 3.100.032, but the download is permission-gated on the public page. Its thread also contains a post saying the contributor extracted Mi Fitness logs. This is a useful route to investigate update-log metadata, but it does not expose a firmware binary or an ABI report publicly.
+
+BandBBS also lists several S3/S4 "小程序" (mini-program / quick-app) projects:
+- A scientific calculator explicitly labelled for Xiaomi Watch S3/S4.
+- A modular tabletop companion labelled for Xiaomi Watch S3/S4.
+- A video playback demo labelled "Bad Apple!!" on Xiaomi Watch S4.
+- Other small apps and games in the S3/S4 category.
+
+These listings establish an active S3/S4 app ecosystem and a possible distribution/runtime path worth reverse-engineering from public source or package metadata. They do **not** establish that the generic S3/S4-labelled apps support the 41 mm O63 hardware: the listings do not clearly state M2502W1/O63 compatibility. They also do not prove that these mini-programs use the same native ELF/NuttX interface as m0tral's modules. Treat them as a separate application path to investigate, not as evidence that O63 accepts m0tral binaries.
+
+Useful public references:
+- BandBBS O63 firmware resource (3.100.032): https://www.bandbbs.cn/resources/6935/
+- BandBBS O63 firmware discussion: https://www.bandbbs.cn/threads/27317/
+- BandBBS S3/S4 mini-program example: https://www.bandbbs.cn/threads/27198/
+- BandBBS S3/S4 video demo: https://www.bandbbs.cn/threads/24242/
+- BandBBS S3/S4 mini-program project: https://www.bandbbs.cn/threads/26825/
+
 ## First real-device test: gates
 
 The first target artifact must be a harmless diagnostic module with no app registration, no notification, no persistent startup changes, and no reboot. It may be built only after all of the following are verified against the exact O63 firmware:
@@ -49,7 +68,6 @@ Do not produce or install an O63 ELF based only on the BES family label, display
 - Xiaomi Watch S4 41 mm official FAQ/specifications: https://www.mi.com/global/support/faq/details/KA-608032/
 - Public O63 firmware archive: https://vacuum.mindsolo.net/en/models/miwear.watch.o63
 
-
 ## Firmware version cross-check (2026-12-09)
 
 The public O63 firmware archives inspected during this port list the 3.100.x line (including 3.100.030 / 3.100.032) and later 4.106.x packages. They do not list a 3.2.76 package for `miwear.watch.o63`. This does not prove the owner's displayed 3.2.76 value is wrong: it may be a differently formatted component/version, a regional channel not represented in those archives, or a distinct firmware identifier. It does mean that "3.2.76" is not yet a sufficient binary fingerprint for selecting a native ABI.
@@ -59,3 +77,4 @@ Do not substitute a public 3.100.x or 4.106.x package for the owner's installed 
 Sources checked:
 - O63 firmware archive: https://vacuum.mindsolo.net/en/models/miwear.watch.o63
 - Public firmware archive index: https://hrk666666.github.io/firmware-archives-public/
+- BandBBS O63 resource and discussion, linked above.
