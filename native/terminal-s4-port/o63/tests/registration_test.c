@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <stddef.h>
 #include "terminal_registration.h"
 
 typedef struct fake_state {
@@ -17,6 +18,7 @@ static int find_app(void *ctx, uint16_t id)
     assert(id == 0xC2u);
     return s->found;
 }
+
 static int install_app(void *ctx, const terminal_app_spec_t *spec)
 {
     fake_state_t *s = (fake_state_t *)ctx;
@@ -24,18 +26,27 @@ static int install_app(void *ctx, const terminal_app_spec_t *spec)
     s->install_calls++;
     return s->install_rc;
 }
+
 static int refresh_launcher(void *ctx)
 {
     fake_state_t *s = (fake_state_t *)ctx;
     s->launcher_calls++;
     return s->launcher_rc;
 }
+
 static int notify_app(void *ctx, const terminal_app_spec_t *spec)
 {
     fake_state_t *s = (fake_state_t *)ctx;
     (void)spec;
     s->notification_calls++;
     return s->notification_rc;
+}
+
+static void reset_calls(fake_state_t *s)
+{
+    s->install_calls = 0;
+    s->launcher_calls = 0;
+    s->notification_calls = 0;
 }
 
 int main(void)
@@ -48,20 +59,70 @@ int main(void)
         &state, find_app, install_app, refresh_launcher, notify_app
     };
 
+    /* Happy path: lookup -> install -> launcher -> notification. */
     assert(terminal_register_app(&ops, &spec) == TERMINAL_REGISTRATION_OK);
     assert(state.install_calls == 1 && state.launcher_calls == 1 &&
            state.notification_calls == 1);
 
+    /* Idempotency: an existing app is not installed twice. */
+    reset_calls(&state);
     state.found = 1;
     assert(terminal_register_app(&ops, &spec) ==
            TERMINAL_REGISTRATION_ALREADY_PRESENT);
-    assert(state.install_calls == 1);
+    assert(state.install_calls == 0 && state.launcher_calls == 0 &&
+           state.notification_calls == 0);
 
+    /* Lookup errors stop before any mutation. */
+    reset_calls(&state);
+    state.found = -1;
+    assert(terminal_register_app(&ops, &spec) ==
+           TERMINAL_REGISTRATION_LOOKUP_FAILED);
+    assert(state.install_calls == 0 && state.launcher_calls == 0 &&
+           state.notification_calls == 0);
+
+    /* Install errors stop before launcher refresh or notification. */
+    reset_calls(&state);
     state.found = 0;
+    state.install_rc = -1;
+    assert(terminal_register_app(&ops, &spec) ==
+           TERMINAL_REGISTRATION_INSTALL_FAILED);
+    assert(state.install_calls == 1 && state.launcher_calls == 0 &&
+           state.notification_calls == 0);
+
+    /* A launcher failure is reported as partial success; no notification. */
+    reset_calls(&state);
+    state.install_rc = 0;
     state.launcher_rc = -1;
     assert(terminal_register_app(&ops, &spec) == TERMINAL_REGISTRATION_PARTIAL);
-    assert(state.install_calls == 2 && state.launcher_calls == 2 &&
+    assert(state.install_calls == 1 && state.launcher_calls == 1 &&
+           state.notification_calls == 0);
+
+    /* A notification failure is also partial success after install/refresh. */
+    reset_calls(&state);
+    state.launcher_rc = 0;
+    state.notification_rc = -1;
+    assert(terminal_register_app(&ops, &spec) == TERMINAL_REGISTRATION_PARTIAL);
+    assert(state.install_calls == 1 && state.launcher_calls == 1 &&
            state.notification_calls == 1);
+
+    /* Invalid specs and missing platform callbacks are rejected up front. */
+    reset_calls(&state);
+    terminal_app_spec_t invalid_spec = spec;
+    invalid_spec.app_id = 0;
+    assert(terminal_register_app(&ops, &invalid_spec) ==
+           TERMINAL_REGISTRATION_INVALID);
+    assert(state.install_calls == 0 && state.launcher_calls == 0 &&
+           state.notification_calls == 0);
+
+    terminal_platform_ops_t incomplete_ops = ops;
+    incomplete_ops.refresh_launcher = NULL;
+    assert(terminal_register_app(&incomplete_ops, &spec) ==
+           TERMINAL_REGISTRATION_INVALID);
+    assert(state.install_calls == 0 && state.launcher_calls == 0 &&
+           state.notification_calls == 0);
+
+    assert(terminal_register_app(NULL, &spec) == TERMINAL_REGISTRATION_INVALID);
+    assert(terminal_register_app(&ops, NULL) == TERMINAL_REGISTRATION_INVALID);
 
     return 0;
 }
