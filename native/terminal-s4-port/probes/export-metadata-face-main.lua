@@ -85,7 +85,7 @@ lvgl.Label(root, {
 
 lvgl.Label(root, {
     x = 20, y = 65, width = W - 40,
-    text = table.concat(lines, "\\n"),
+    text = table.concat(lines, "\n"),
     text_color = 0xD8E6DD, text_font = body_font,
     text_align = lvgl.ALIGN.TOP_LEFT
 })
