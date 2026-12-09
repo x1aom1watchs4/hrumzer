@@ -103,3 +103,15 @@ Package metadata:
 
 The build workflow now runs `scripts/validate_rpk.py` after compilation. It checks RPK ZIP integrity, package/name/version metadata, and the embedded `META-INF/CERT` entry, then prints the SHA-256 digest. This is package validation only, not a signature-bypass mechanism or proof of O63 runtime compatibility.
 
+
+## Verified 0.3.0 CI build
+
+GitHub Actions run 48346950783 completed successfully:
+https://github.com/x1aom1watchs4/hrumzer/actions/runs/48346950783
+
+- Artifact: `terminal-quickapp-rpk`
+- Artifact ID: `16305681775`
+- Artifact bundle size: 11,320 bytes
+- CI result: build succeeded; RPK metadata/integrity validator passed; artifact uploaded.
+
+The CI validator confirms the package container, required signature file, package identifier, app name, version and versionCode. This does not substitute for installing and launching it on the target watch. The 0.3.0 app has not yet been verified on the owner's physical O63 watch.
