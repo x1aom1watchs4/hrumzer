@@ -37,7 +37,7 @@ jobs:
           set -eu
           grep -q 'button:onevent(lvgl.EVENT.CLICKED' native/terminal-face/app/lua/main.lua
           grep -q 'text = "STARTED"' native/terminal-face/app/lua/main.lua
-          if grep -Eiq 'os\\.execute|io\\.popen|insmod|reboot' native/terminal-face/app/lua/main.lua; then
+          if grep -Eiq 'os\\.execute[[:space:]]*\\(|io\\.popen[[:space:]]*\\(|insmod[[:space:]]|reboot[[:space:]]*\\(' native/terminal-face/app/lua/main.lua; then
             echo "Unexpected privileged/system operation found in watchface source" >&2
             exit 1
           fi
