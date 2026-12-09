@@ -38,6 +38,10 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 
 See [START-REBOOT-RESEARCH.md](START-REBOOT-RESEARCH.md) and [EMOJI-FIX-MECHANISM-AUDIT.md](EMOJI-FIX-MECHANISM-AUDIT.md) for the source audit. Key distinction: m0tral's S4 41 mm Emoji Fix is reported to persist after a watchface-triggered reboot, while the public native Calculator module is explicitly lost after reboot. Neither mechanism provides a verified O63 implementation for TERMINAL. Lua face-local storage is deleted with the carrier face, so it is not a solution for a standalone app. Xiaomi's official S4 FAQ lists third-party apps as unsupported stock functionality. No automatic reboot or startup modification has been added.
 
+## Third-party app installation protocol
+
+A new audit found that OronBox's exact O63 device entry (PD ID 24414 / M2502W1) advertises `thirdparty_app`, and its Xiaomi BLE implementation documents package install, installed-list, removal and launch packets. This is a phone-to-watch transport, not yet a watchface START API. See [THIRDPARTY-APP-PROTOCOL-AUDIT.md](THIRDPARTY-APP-PROTOCOL-AUDIT.md). This creates a concrete path to validate a standalone Vela package while the watchface handoff remains an open item.
+
 ## O63 ABI evidence
 
 See [O63-ABI-EVIDENCE-MATRIX.md](o63/O63-ABI-EVIDENCE-MATRIX.md) for the separation between confirmed model identity, owner-reported UI version, and still-unknown native ABI details. No O63 CPU/ELF ABI, Package Manager descriptor layout, notification signature, or startup hook is currently verified. The native adapter remains blocked rather than filled with guessed bindings.
