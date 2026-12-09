@@ -11,6 +11,9 @@
   "features": [
     {
       "name": "system.device"
+    },
+    {
+      "name": "system.app"
     }
   ],
   "config": {
