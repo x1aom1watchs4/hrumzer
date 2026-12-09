@@ -43,3 +43,14 @@ jobs:
           test -f native/terminal-s4-port/README.md
           grep -q 'Not implemented' native/terminal-s4-port/README.md
           echo "Reference checkout is valid. No O63 native binary is produced by this safety/readiness workflow."
+
+      - name: Host-test portable TERMINAL registration flow
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc -std=c11 -Wall -Wextra -Werror \
+            -Inative/terminal-s4-port/o63 \
+            native/terminal-s4-port/o63/terminal_registration.c \
+            native/terminal-s4-port/o63/tests/registration_test.c \
+            -o /tmp/terminal-registration-test
+          /tmp/terminal-registration-test
