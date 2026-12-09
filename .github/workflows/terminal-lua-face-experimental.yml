@@ -111,6 +111,15 @@ jobs:
           draw.text((233, 365), "Поддерживаемая версия", fill=grey, font=F(13), anchor="mm")
           draw.text((233, 393), "S4 41 мм · HyperOS 3.2.76*", fill=grey, font=F(12), anchor="mm")
           face.save(assets / "bg.png")
+          # Transparent overlay for the touch-confirmation state. All text is
+          # baked into PNGs; Lua only handles touch, avoiding unsupported fonts.
+          script_dir = root / "script"
+          script_dir.mkdir(exist_ok=True)
+          ok_face = Image.new("RGBA", (156, 156), (0, 0, 0, 0))
+          ok_draw = ImageDraw.Draw(ok_face)
+          ok_draw.ellipse((0, 0, 155, 155), fill=green)
+          ok_draw.text((78, 78), "OK", fill=white, font=F(38, True), anchor="mm")
+          ok_face.save(script_dir / "ok.png")
           layout_path = root / "layout.json"
           layout = json.loads(layout_path.read_text())
           layout["normal"] = {
@@ -133,8 +142,9 @@ jobs:
           manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
           face.save(root / "preview.png")
           PY
-          grep -q 'start:onevent(lvgl.EVENT.CLICKED' "$F6_DIR/script/main.lua"
+          grep -q 'touch:onevent(lvgl.EVENT.CLICKED' "$F6_DIR/script/main.lua"
           test -s "$F6_DIR/assets/bg.png"
+          test -s "$F6_DIR/script/ok.png"
           test -s "$F6_DIR/preview.png"
 
       - name: Package F6 Lua only
@@ -149,6 +159,7 @@ jobs:
           grep -q '"terminal-minimal-fallback"' "$F6_DIR/layout.json"
           grep -q '"type": "element_script"' "$F6_DIR/build/gmf/wfDef.json"
           test -s "$F6_DIR/build/gmf/script/main.lua"
+          test -s "$F6_DIR/build/gmf/script/ok.png"
           test -n "$(find "$F6_DIR/dist" -maxdepth 1 -type f -name '*.bin' -print -quit)"
           cp "$F6_DIR"/dist/*.bin artifacts/
           cp "$F6_DIR"/preview.png artifacts/terminal-watch-os-preview.png
