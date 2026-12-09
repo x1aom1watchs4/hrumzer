@@ -82,7 +82,7 @@ jobs:
           FACE_DIR="$(find tools/face-calib/faces/watchs4-41 -maxdepth 1 -type d -name 'f6-*' | head -n 1)"
           test -n "$FACE_DIR"
           mkdir -p "$FACE_DIR/script" "$FACE_DIR/assets" artifacts
-          cp native/terminal-s4-port/probes/diagnostic-face-main.lua "$FACE_DIR/script/main.lua"
+          cp native/terminal-s4-port/probes/export-inventory-face-main.lua "$FACE_DIR/script/main.lua"
           python - "$FACE_DIR" <<'PY'
           import json, pathlib, sys
           from PIL import Image, ImageDraw, ImageFont
@@ -93,9 +93,9 @@ jobs:
           draw = ImageDraw.Draw(image)
           regular = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
           bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-          draw.text((233, 205), "O63 MODULE CHECK", fill="#eeeeee",
+          draw.text((233, 205), "O63 EXPORT INVENTORY", fill="#eeeeee",
                     font=ImageFont.truetype(bold, 22), anchor="mm")
-          draw.text((233, 244), "Loading Lua diagnostic…", fill="#63d98b",
+          draw.text((233, 244), "Loading read-only scan…", fill="#63d98b",
                     font=ImageFont.truetype(regular, 15), anchor="mm")
           image.save(assets / "bg.png")
           layout_path = root / "layout.json"
@@ -103,7 +103,7 @@ jobs:
           layout["normal"] = {
               "background": "#050505",
               "widgets": [{
-                  "id": "o63-diagnostic-background",
+                  "id": "o63-export-inventory-background",
                   "type": "image",
                   "asset": "assets/bg.png",
                   "x": 0, "y": 0, "z": 0,
@@ -114,9 +114,9 @@ jobs:
           layout_path.write_text(json.dumps(layout, indent=2) + "\n")
           manifest_path = root / "manifest.json"
           manifest = json.loads(manifest_path.read_text())
-          manifest["name"] = "O63 MODULE CHECK"
-          manifest["description"] = "Read-only Lua module availability probe for S4 41 mm."
-          manifest["output"] = "o63-module-check-s4-41"
+          manifest["name"] = "O63 EXPORT INVENTORY"
+          manifest["description"] = "Read-only export-name inventory for S4 41 mm Lua modules."
+          manifest["output"] = "o63-export-inventory-s4-41"
           manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
           image.save(root / "preview.png")
           PY
@@ -130,15 +130,16 @@ jobs:
           test -n "$FACE_DIR"
           vendor/band10-toolkit/node_modules/.bin/tsx tools/face-calib/pack.mts "$FACE_DIR"
           test -s "$FACE_DIR/build/gmf/script/main.lua"
+          grep -q "O63 EXPORT INVENTORY" "$FACE_DIR/build/gmf/script/main.lua"
           test -n "$(find "$FACE_DIR/dist" -maxdepth 1 -type f -name '*.bin' -print -quit)"
           cp "$FACE_DIR"/dist/*.bin artifacts/
-          cp "$FACE_DIR/preview.png" artifacts/o63-module-check-preview.png
+          cp "$FACE_DIR/preview.png" artifacts/o63-export-inventory-preview.png
           cp devices/watchs4-41/device.json artifacts/
 
       - name: Upload diagnostic face
         uses: actions/upload-artifact@v4
         with:
-          name: o63-module-check-s4-41-diagnostic
+          name: o63-export-inventory-s4-41
           path: artifacts/*
           if-no-files-found: error
           retention-days: 14
