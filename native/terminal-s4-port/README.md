@@ -1,6 +1,8 @@
 # TERMINAL WATCH OS — native S4 41 mm port
 
-Target: Xiaomi Watch S4 41 mm, M2502W1 / O63, Global, reported HyperOS 3.2.76, 466×466.
+Target: Xiaomi Watch S4 41 mm, M2502W1 / O63, 466×466.
+Owner-reported software: HyperOS 3.2.76; Mi Fitness region Russia; update reported on 2026-06-01.
+The Mi Fitness region is not proof of the watch firmware's internal region/channel. Exact firmware fingerprint remains unknown.
 
 The complete m0tral native-module reference is pinned as a Git submodule at `../m0tral-nativeapps`. Its source and MIT license are kept intact; see `.gitmodules` and `docs/M0TRAL-NATIVEAPPS-PORT.md`.
 
@@ -14,6 +16,7 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 - [x] Keep Watch S3 as the primary **public native-module source-code donor** because the Groq implementation itself is not present in the public repositories inspected; see PORT-SELECTION.md.
 - [x] Implement and host-test a firmware-independent TERMINAL registration flow in o63/terminal_registration.c.
 - [x] Expand host tests to cover lookup/install failures, launcher/notification partial failures, invalid inputs, and idempotent registration.
+- [x] Record target identity and explicit evidence gaps in O63-FACTS-AND-NEXT-TEST.md.
 - [ ] Identify the exact firmware build fingerprint and CPU/ELF ABI from a trustworthy device/firmware report.
 - [ ] Verify the O63 NuttX module loader and relocation behavior.
 - [ ] Verify O63 LVGL version and UI-thread dispatch mechanism.
