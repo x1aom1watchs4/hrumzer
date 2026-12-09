@@ -48,3 +48,14 @@ Do not produce or install an O63 ELF based only on the BES family label, display
 - m0tral native module source and documented target support: https://github.com/m0tral/MiWatchNativeApps
 - Xiaomi Watch S4 41 mm official FAQ/specifications: https://www.mi.com/global/support/faq/details/KA-608032/
 - Public O63 firmware archive: https://vacuum.mindsolo.net/en/models/miwear.watch.o63
+
+
+## Firmware version cross-check (2026-12-09)
+
+The public O63 firmware archives inspected during this port list the 3.100.x line (including 3.100.030 / 3.100.032) and later 4.106.x packages. They do not list a 3.2.76 package for `miwear.watch.o63`. This does not prove the owner's displayed 3.2.76 value is wrong: it may be a differently formatted component/version, a regional channel not represented in those archives, or a distinct firmware identifier. It does mean that "3.2.76" is not yet a sufficient binary fingerprint for selecting a native ABI.
+
+Do not substitute a public 3.100.x or 4.106.x package for the owner's installed build. Before compiling any target module, obtain a non-secret version/build report from the watch's About screen or an official update package already downloaded by Mi Fitness, and match its metadata to the O63 target. No firmware flashing or downgrade is part of this port.
+
+Sources checked:
+- O63 firmware archive: https://vacuum.mindsolo.net/en/models/miwear.watch.o63
+- Public firmware archive index: https://hrk666666.github.io/firmware-archives-public/
