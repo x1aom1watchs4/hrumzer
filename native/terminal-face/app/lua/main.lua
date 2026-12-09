@@ -1,6 +1,7 @@
 -- TERMINAL WATCH OS — S4 41 mm Lua data-binding prototype
 -- Polished circular layout for 466x466; uses documented LVGL + dataman APIs.
 -- START is a touch-test control only; it does not reboot or launch an app.
+-- CI checks that this remains a harmless touch-only control.
 
 local lvgl = require("lvgl")
 local width = lvgl.HOR_RES()
