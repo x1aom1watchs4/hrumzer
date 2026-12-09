@@ -40,7 +40,10 @@ See [START-REBOOT-RESEARCH.md](START-REBOOT-RESEARCH.md) and [EMOJI-FIX-MECHANIS
 
 ## Third-party app installation protocol
 
-A new audit found that OronBox's exact O63 device entry (PD ID 24414 / M2502W1) advertises `thirdparty_app`, and its Xiaomi BLE implementation documents package install, installed-list, removal and launch packets. This is a phone-to-watch transport, not yet a watchface START API. See [THIRDPARTY-APP-PROTOCOL-AUDIT.md](THIRDPARTY-APP-PROTOCOL-AUDIT.md). This creates a concrete path to validate a standalone Vela package while the watchface handoff remains an open item.
+A source-level audit of OronBox's exact O63 device entry (PD ID 24414 / M2502W1) confirms the `thirdparty_app` feature flag and a phone-side BLE install/launch protocol. The pinned implementation exposes `installApp`, installed-app inventory, fingerprint-based `launchApp`, and uninstall. Exact source calls and caveats are recorded in [THIRDPARTY-APP-PROTOCOL-AUDIT.md](THIRDPARTY-APP-PROTOCOL-AUDIT.md).
+
+This is a concrete route for a phone companion to install and launch a standalone Vela package. It is not a watchface Lua API and does not yet connect the existing START touch handler to the phone. No companion app has been implemented or tested on the owner's watch. The current Quick App RPK is a verified package build, not a verified O63 runtime install.
+
 
 ## O63 ABI evidence
 
