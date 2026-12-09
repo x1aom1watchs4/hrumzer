@@ -32,3 +32,5 @@ touch:onevent(lvgl.EVENT.CLICKED, function()
 end)
 
 return root
+
+-- Rebuild after correcting the vendored patch path.
