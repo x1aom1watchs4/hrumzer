@@ -31,6 +31,19 @@ This confirms the artifact is structurally packaged and contains the expected ap
 
 No hidden debug-page launch, signature bypass, boot modification, downgrade, or firmware patch is part of this project.
 
+## Verified build artifact
+
+GitHub Actions run 48342369691 completed successfully:
+https://github.com/x1aom1watchs4/hrumzer/actions/runs/48342369691
+
+- Artifact: `terminal-quickapp-rpk` (ID `16304670785`)
+- RPK: `dist/com.terminal.watch.terminal.debug.0.2.0.rpk`
+- RPK size: 12,439 bytes
+- SHA-256: `b20da58163dfb23d16335688d8ecbcc4e1fc65d23e958af047e2e7e3a04c64a2`
+- Package ZIP integrity and required files checked; both manifests report package `com.terminal.watch.terminal`, app name `TERMINAL`, version `0.2.0`, device type `watch`.
+
+This is a verified build artifact, not yet a verified on-watch 0.2.0 runtime test.
+
 ## Current app build 0.2.0
 
 The app page has been redesigned as an English-only standalone Vela UI so the watch does not need to render Cyrillic glyphs that appeared as squares on the first device test.
