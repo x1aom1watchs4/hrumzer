@@ -1,13 +1,39 @@
 <template>
   <div class="page">
-    <text class="top-label">ПРИЛОЖЕНИЕ</text>
-    <div class="center-area">
-      <div class="start-button" onclick="startTerminal">
+    <div class="header">
+      <text class="eyebrow">XIAOMI VELA / O63</text>
+      <text class="title">TERMINAL</text>
+      <text class="subtitle">STANDALONE APPLICATION</text>
+    </div>
+
+    <div class="rule"></div>
+
+    <div class="status-card">
+      <div class="status-row">
+        <text class="status-key">APP STATUS</text>
+        <text class="status-value">{{ appStatus }}</text>
+      </div>
+      <div class="status-row">
+        <text class="status-key">RUNTIME</text>
+        <text class="status-value">VELA QUICK APP</text>
+      </div>
+      <div class="status-row">
+        <text class="status-key">ACCESS</text>
+        <text class="status-value">APP SANDBOX</text>
+      </div>
+    </div>
+
+    <div class="action-area">
+      <div class="start-button" onclick="startSession">
         <text class="start-label">{{ buttonLabel }}</text>
       </div>
-      <text class="status">{{ status }}</text>
+      <text class="hint">{{ message }}</text>
     </div>
-    <text class="bottom-label">Поддерживаемая версия</text>
+
+    <div class="footer">
+      <text class="footer-line">SYSTEM BRIDGE: NOT CONNECTED</text>
+      <text class="footer-line">BUILD 0.2.0 / O63 PORT</text>
+    </div>
   </div>
 </template>
 
@@ -15,11 +41,13 @@
 export default {
   private: {
     buttonLabel: "START",
-    status: ""
+    appStatus: "READY",
+    message: "TAP TO OPEN LOCAL SESSION"
   },
-  startTerminal() {
-    this.buttonLabel = "OK"
-    this.status = "TERMINAL запущен"
+  startSession() {
+    this.buttonLabel = "OPEN";
+    this.appStatus = "SESSION ACTIVE";
+    this.message = "TERMINAL UI SESSION STARTED";
   }
 }
 </script>
@@ -30,19 +58,80 @@ export default {
   height: 100%;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  background-color: #000000;
-  padding-top: 30px;
-  padding-bottom: 24px;
+  background-color: #050807;
+  padding-left: 18px;
+  padding-right: 18px;
+  padding-top: 24px;
+  padding-bottom: 18px;
 }
 
-.top-label {
-  color: #ffffff;
-  font-size: 16px;
+.header {
+  width: 100%;
+  align-items: center;
+}
+
+.eyebrow {
+  color: #55d98b;
+  font-size: 9px;
+  letter-spacing: 1px;
   text-align: center;
 }
 
-.center-area {
+.title {
+  color: #f0fff5;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-top: 5px;
+  text-align: center;
+}
+
+.subtitle {
+  color: #83a493;
+  font-size: 8px;
+  letter-spacing: 1px;
+  margin-top: 3px;
+  text-align: center;
+}
+
+.rule {
+  width: 100%;
+  height: 1px;
+  background-color: #244b36;
+  margin-top: 13px;
+  margin-bottom: 12px;
+}
+
+.status-card {
+  width: 100%;
+  border-width: 1px;
+  border-color: #244b36;
+  border-radius: 9px;
+  padding: 9px;
+  background-color: #0a120e;
+}
+
+.status-row {
+  width: 100%;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3px;
+  margin-bottom: 3px;
+}
+
+.status-key {
+  color: #72917e;
+  font-size: 8px;
+}
+
+.status-value {
+  color: #c9ffdc;
+  font-size: 8px;
+  font-weight: bold;
+}
+
+.action-area {
   flex: 1;
   width: 100%;
   align-items: center;
@@ -50,33 +139,40 @@ export default {
 }
 
 .start-button {
-  width: 132px;
-  height: 132px;
-  border-radius: 66px;
+  width: 112px;
+  height: 112px;
+  border-radius: 56px;
   border-width: 2px;
-  border-color: #ffffff;
-  background-color: #000000;
+  border-color: #55d98b;
+  background-color: #10251a;
   align-items: center;
   justify-content: center;
 }
 
 .start-label {
-  color: #ffffff;
-  font-size: 25px;
+  color: #eafff0;
+  font-size: 20px;
   font-weight: bold;
+  letter-spacing: 1px;
   text-align: center;
 }
 
-.status {
-  color: #ffffff;
-  font-size: 12px;
-  margin-top: 14px;
+.hint {
+  color: #83a493;
+  font-size: 8px;
+  margin-top: 10px;
   text-align: center;
 }
 
-.bottom-label {
-  color: #ffffff;
-  font-size: 12px;
+.footer {
+  width: 100%;
+  align-items: center;
+}
+
+.footer-line {
+  color: #63816e;
+  font-size: 7px;
+  margin-top: 2px;
   text-align: center;
 }
 </style>
