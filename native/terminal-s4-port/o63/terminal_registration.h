@@ -5,6 +5,8 @@
 extern "C" {
 #endif
 
+#define TERMINAL_POST_BOOT_WELCOME_TEXT "Привет, TERMINAL!"
+
 typedef struct terminal_app_spec {
     unsigned short app_id; /* Assign only after exact O63 ABI verification. */
     unsigned short page_id;
@@ -30,6 +32,11 @@ typedef struct terminal_platform_ops {
     int (*refresh_launcher)(void *context);
     int (*post_install_notification)(void *context,
                                      const terminal_app_spec_t *spec);
+    /*
+     * Persist a one-shot welcome marker/message for the next boot. This must
+     * use a verified persistent store, not carrier-face-local storage.
+     */
+    int (*arm_post_boot_welcome)(void *context, const char *message);
     int (*reboot_watch)(void *context);
 } terminal_platform_ops_t;
 
@@ -59,7 +66,8 @@ enum terminal_registration_result {
 /*
  * Schedules the registration sequence on the platform UI thread.
  * Sequence in that context:
- * lookup -> install/register -> launcher refresh -> notification -> reboot.
+ * lookup -> install/register -> launcher refresh -> install notification
+ * -> persist one-shot boot welcome -> reboot.
  * Reboot is reached only if all preceding operations succeed.
  *
  * Returns PENDING when the dispatcher accepted asynchronous work. A test
