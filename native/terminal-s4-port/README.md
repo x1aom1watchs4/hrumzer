@@ -38,6 +38,10 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 
 See [START-REBOOT-RESEARCH.md](START-REBOOT-RESEARCH.md) and [EMOJI-FIX-MECHANISM-AUDIT.md](EMOJI-FIX-MECHANISM-AUDIT.md) for the source audit. Key distinction: m0tral's S4 41 mm Emoji Fix is reported to persist after a watchface-triggered reboot, while the public native Calculator module is explicitly lost after reboot. Neither mechanism provides a verified O63 implementation for TERMINAL. Lua face-local storage is deleted with the carrier face, so it is not a solution for a standalone app. Xiaomi's official S4 FAQ lists third-party apps as unsupported stock functionality. No automatic reboot or startup modification has been added.
 
+## O63 ABI evidence
+
+See [O63-ABI-EVIDENCE-MATRIX.md](o63/O63-ABI-EVIDENCE-MATRIX.md) for the separation between confirmed model identity, owner-reported UI version, and still-unknown native ABI details. No O63 CPU/ELF ABI, Package Manager descriptor layout, notification signature, or startup hook is currently verified. The native adapter remains blocked rather than filled with guessed bindings.
+
 ## Registration core
 
 The O63 folder contains a portable registration state machine and host tests. It captures the intended order: check app ID, install, refresh launcher, then post the install notification. It deliberately delegates all firmware-specific work to a future O63 adapter. It is not yet a watch-loadable ELF and does not register anything on the watch. The app ID and ABI adapter must be verified before target integration. The host test uses a dummy app ID solely for test assertions; it is not a real or safe app ID for the watch.
