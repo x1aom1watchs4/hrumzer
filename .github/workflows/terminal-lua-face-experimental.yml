@@ -152,7 +152,7 @@ jobs:
           manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
           face.save(root / "preview.png")
           PY
-          grep -q 'text = "START"' "$F6_DIR/script/main.lua"
+          grep -q 'text = "> START"' "$F6_DIR/script/main.lua"
           test -s "$F6_DIR/assets/bg.png"
           test -s "$F6_DIR/preview.png"
 
