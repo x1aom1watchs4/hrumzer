@@ -94,3 +94,32 @@ The existing START face remains unchanged. The portable registration state machi
 6. Verify that TERMINAL survives reboot and removal of the carrier face.
 
 Until then, do not ask the user to install diagnostic watchfaces or claim that START installation is ready.
+
+
+## 7. New concrete lead: Lua watchfaces can invoke the NuttX shell on documented Xiaomi targets
+
+A later m0tral Habr article, *Пишем нативное приложение на Mi Band 10 Pro*, explicitly states that a Lua watchface can call `os.execute("")` to invoke the OS shell. It describes the deployment pattern as:
+- use a Lua watchface to deliver/deploy an ELF module to the watch;
+- invoke the NuttX module loader from Lua to instantiate that module;
+- the module then registers a native Xiaomi app with the Package Manager and adds it to the launcher.
+
+The article's calculator example uses an `insmod` command for a file under `/data`. It also says the native module schedules Xiaomi UI calls onto the LVGL loop with a timer; direct UI calls from the shell thread can destabilize the UI and reboot the device. The article explicitly demonstrates this on MB10 Pro, and discusses Redmi Watch 4 as an earlier Lua/NuttX starting point. It does not show the same command tested on O63/S4 41 mm.
+
+The Lua watchface repository README separately lists Watch S4 and S4 41 mm as supported watchface families. Combining these facts makes a Lua-to-NuttX-shell installer path a credible lead for O63, but not a verified O63 capability: support for Lua watchfaces does not by itself prove that O63 exposes the same `os.execute`, shell commands, filesystem paths, ELF loader, or app-manager ABI.
+
+Important distinction: this is a watchface-to-local-shell path, not a phone-side START callback. It may explain how an installer face carries and starts a native module, but it does not yet explain the Emoji Fix's permanent modification or its reboot call.
+
+Sources:
+- https://habr.com/ru/articles/1079066/ (especially sections “Подготовка”, “Упаковка в циферблат”, and the module initialization example)
+- https://github.com/m0tral/MiWatchLuaWatchfaces (README lists S4/S4 41 mm)
+- https://github.com/m0tral/MiWatchNativeApps (public native examples are S3 and MB10 Pro, not O63)
+
+### Updated engineering interpretation
+
+The earlier conclusion that no public Lua-to-system bridge was visible needs this qualification: a general Lua `os.execute` → NuttX shell → `insmod` route is documented by m0tral for related Xiaomi watch targets. The remaining O63-specific questions are now narrower:
+1. Does the S4 41 mm Lua runtime expose `os.execute`?
+2. Does its shell expose the needed file-transfer and module-loader commands?
+3. Is the O63 native ABI compatible with the S3/MB10 Pro package-manager pattern, or does it need its own adapter?
+4. What supported O63 mechanism performs the requested reboot and makes the app survive reboot?
+
+Do not put a guessed `os.execute` call or copied native ABI into the installed face yet. First establish O63 support from target-specific source, firmware symbols, or a reversible emulator/device test. Keep the current working face unchanged until then.
