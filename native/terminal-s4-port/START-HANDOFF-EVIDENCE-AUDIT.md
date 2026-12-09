@@ -62,6 +62,22 @@ The OronBox audit confirms a third-party-app BLE installation protocol for the e
 
 See [THIRDPARTY-APP-PROTOCOL-AUDIT.md](THIRDPARTY-APP-PROTOCOL-AUDIT.md).
 
+### 6. Follow-up inspection of m0tral's Lua watchface source
+
+The current public Lua repository README lists S4 and S4 41 mm among supported watch families. However, the inspected source tree still does not expose a dedicated S4 41 mm START installer sample. Targeted searches found:
+- `topic.subscribe` examples listening to sensor topics on Mi Band 8 Pro, not a phone-command or companion-app channel.
+- No `send_message` implementation in the inspected repository.
+- The two public `os.execute` matches remain confined to Mi Band 9 TempControl examples; no S4 reboot call was found.
+- The public Emoji Fix instructions explicitly require Android and a Mi Fitness Mod, then say START completes the install and reboots the watch. This is compatible with a phone-side mod workflow, but does not disclose the actual handoff or prove that a Lua face can call the reboot action.
+
+Sources:
+- https://github.com/m0tral/MiWatchLuaWatchfaces
+- https://github.com/m0tral/MiWatchLuaWatchfaces/blob/5af6e14ea92830a394c88dc04f76ceef697a6ded/README.md
+- https://t.me/s/mi_watch_news/269
+- https://t.me/s/mi_watch_news?before=317
+
+Engineering implication: do not connect the watchface's START tap directly to a guessed Lua command. The existing face's click handler is only a local UI action. The actual START-to-phone/mod handoff must be identified from an authorized implementation description or a verified device protocol before it can invoke installation or reboot.
+
 ## Engineering decision
 
 No S4/O63 START-to-installer adapter can be honestly implemented from the currently inspected public evidence. Do not fill the gap with guessed APIs, copied S3 addresses, raw memory writes, shell commands, boot scripts, or firmware patching. These are not verified O63 interfaces and could destabilize the watch.
