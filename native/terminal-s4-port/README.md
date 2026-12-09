@@ -18,6 +18,7 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 - [x] Expand host tests to cover lookup/install failures, launcher/notification partial failures, invalid inputs, and idempotent registration.
 - [x] Record target identity and explicit evidence gaps in O63-FACTS-AND-NEXT-TEST.md.
 - [x] Audit the Lua START/shell-command precedent, distinguish persistent Emoji Fix from reboot-volatile native modules, and document reboot gates in START-REBOOT-RESEARCH.md.
+- [x] Add a separate evidence-vs-inference audit of the Emoji Fix carrier mechanism in EMOJI-FIX-MECHANISM-AUDIT.md.
 - [ ] Identify the exact firmware build fingerprint and CPU/ELF ABI from a trustworthy device/firmware report.
 - [ ] Verify the O63 NuttX module loader and relocation behavior.
 - [ ] Verify O63 LVGL version and UI-thread dispatch mechanism.
@@ -30,7 +31,7 @@ The complete m0tral native-module reference is pinned as a Git submodule at `../
 
 ## START and reboot research
 
-See [START-REBOOT-RESEARCH.md](START-REBOOT-RESEARCH.md) for the source audit. Key distinction: m0tral's S4 41 mm Emoji Fix is reported to persist after a watchface-triggered reboot, while the public native Calculator module is explicitly lost after reboot. Neither mechanism provides a verified O63 implementation for TERMINAL. No automatic reboot or startup modification has been added.
+See [START-REBOOT-RESEARCH.md](START-REBOOT-RESEARCH.md) and [EMOJI-FIX-MECHANISM-AUDIT.md](EMOJI-FIX-MECHANISM-AUDIT.md) for the source audit. Key distinction: m0tral's S4 41 mm Emoji Fix is reported to persist after a watchface-triggered reboot, while the public native Calculator module is explicitly lost after reboot. Neither mechanism provides a verified O63 implementation for TERMINAL. No automatic reboot or startup modification has been added.
 
 ## Registration core
 
