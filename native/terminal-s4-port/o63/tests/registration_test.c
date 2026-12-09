@@ -12,11 +12,14 @@
 
 typedef struct fake_state {
     int found, install_rc, launcher_rc, notification_rc, reboot_rc;
+    int schedule_rc, defer_task;
     int install_calls, launcher_calls, notification_calls, reboot_calls;
-    int sequence;
+    int schedule_calls, sequence;
+    terminal_ui_task_fn pending_task;
+    void *pending_context;
 } fake_state_t;
 
-static int find_app(void *ctx, uint16_t id)
+static int find_app(void *ctx, unsigned short id)
 {
     fake_state_t *s = (fake_state_t *)ctx;
     if (id != 0xC2u) return -1;
@@ -48,10 +51,25 @@ static int reboot_watch(void *ctx)
     s->reboot_calls++; s->sequence = s->sequence * 10 + 4;
     return s->reboot_rc;
 }
+static int schedule_ui_task(void *ctx, terminal_ui_task_fn task, void *task_context)
+{
+    fake_state_t *s = (fake_state_t *)ctx;
+    s->schedule_calls++;
+    if (s->schedule_rc != 0) return s->schedule_rc;
+    if (s->defer_task) {
+        s->pending_task = task;
+        s->pending_context = task_context;
+    } else {
+        task(task_context);
+    }
+    return 0;
+}
 static void reset_calls(fake_state_t *s)
 {
     s->install_calls = s->launcher_calls = s->notification_calls = 0;
-    s->reboot_calls = s->sequence = 0;
+    s->reboot_calls = s->schedule_calls = s->sequence = 0;
+    s->pending_task = 0;
+    s->pending_context = 0;
 }
 
 int main(void)
@@ -61,51 +79,76 @@ int main(void)
         0xC2u, 0u, "com.terminal.watchos", "TERMINAL", "/data/terminal.png"
     };
     terminal_platform_ops_t ops = {
-        &state, find_app, install_app, refresh_launcher, notify_app, reboot_watch
+        &state, schedule_ui_task, find_app, install_app,
+        refresh_launcher, notify_app, reboot_watch
     };
+    terminal_registration_session_t session = {0};
 
-    /* Happy path proves the required order, including reboot last. */
-    CHECK(terminal_register_app(&ops, &spec) == TERMINAL_REGISTRATION_OK);
+    /* Synchronous fake dispatcher: verify required order inside UI task. */
+    CHECK(terminal_register_app(&ops, &spec, &session) == TERMINAL_REGISTRATION_OK);
+    CHECK(session.completed == 1 && session.result == TERMINAL_REGISTRATION_OK);
+    CHECK(state.schedule_calls == 1 && state.sequence == 1234);
     CHECK(state.install_calls == 1 && state.launcher_calls == 1 &&
           state.notification_calls == 1 && state.reboot_calls == 1);
-    CHECK(state.sequence == 1234);
 
-    /* Idempotency: an existing app is not installed or rebooted again. */
-    reset_calls(&state); state.found = 1;
-    CHECK(terminal_register_app(&ops, &spec) == TERMINAL_REGISTRATION_ALREADY_PRESENT);
-    CHECK(state.install_calls == 0 && state.launcher_calls == 0 &&
-          state.notification_calls == 0 && state.reboot_calls == 0);
+    /* Asynchronous dispatcher: caller receives PENDING until UI task runs. */
+    reset_calls(&state); state.defer_task = 1;
+    CHECK(terminal_register_app(&ops, &spec, &session) == TERMINAL_REGISTRATION_PENDING);
+    CHECK(session.completed == 0 && state.install_calls == 0 && state.reboot_calls == 0);
+    CHECK(state.pending_task != 0);
+    state.pending_task(state.pending_context);
+    CHECK(session.completed == 1 && session.result == TERMINAL_REGISTRATION_OK);
+    CHECK(state.sequence == 1234 && state.reboot_calls == 1);
+
+    /* Existing app is idempotent and does not reboot. */
+    reset_calls(&state); state.defer_task = 0; state.found = 1;
+    CHECK(terminal_register_app(&ops, &spec, &session) ==
+          TERMINAL_REGISTRATION_ALREADY_PRESENT);
+    CHECK(state.install_calls == 0 && state.reboot_calls == 0);
 
     /* Lookup and install failures stop before later actions. */
     reset_calls(&state); state.found = -1;
-    CHECK(terminal_register_app(&ops, &spec) == TERMINAL_REGISTRATION_LOOKUP_FAILED);
+    CHECK(terminal_register_app(&ops, &spec, &session) ==
+          TERMINAL_REGISTRATION_LOOKUP_FAILED);
     CHECK(state.reboot_calls == 0);
     reset_calls(&state); state.found = 0; state.install_rc = -1;
-    CHECK(terminal_register_app(&ops, &spec) == TERMINAL_REGISTRATION_INSTALL_FAILED);
+    CHECK(terminal_register_app(&ops, &spec, &session) ==
+          TERMINAL_REGISTRATION_INSTALL_FAILED);
     CHECK(state.install_calls == 1 && state.reboot_calls == 0);
 
     /* Partial post-install failures never trigger a reboot. */
     reset_calls(&state); state.install_rc = 0; state.launcher_rc = -1;
-    CHECK(terminal_register_app(&ops, &spec) == TERMINAL_REGISTRATION_PARTIAL);
+    CHECK(terminal_register_app(&ops, &spec, &session) ==
+          TERMINAL_REGISTRATION_PARTIAL);
     CHECK(state.reboot_calls == 0);
     reset_calls(&state); state.launcher_rc = 0; state.notification_rc = -1;
-    CHECK(terminal_register_app(&ops, &spec) == TERMINAL_REGISTRATION_PARTIAL);
+    CHECK(terminal_register_app(&ops, &spec, &session) ==
+          TERMINAL_REGISTRATION_PARTIAL);
     CHECK(state.notification_calls == 1 && state.reboot_calls == 0);
 
-    /* Reboot failure is distinct: app registration already succeeded. */
+    /* Reboot and dispatcher failures are distinct outcomes. */
     reset_calls(&state); state.notification_rc = 0; state.reboot_rc = -1;
-    CHECK(terminal_register_app(&ops, &spec) == TERMINAL_REGISTRATION_REBOOT_FAILED);
+    CHECK(terminal_register_app(&ops, &spec, &session) ==
+          TERMINAL_REGISTRATION_REBOOT_FAILED);
     CHECK(state.sequence == 1234 && state.reboot_calls == 1);
+    reset_calls(&state); state.reboot_rc = 0; state.schedule_rc = -1;
+    CHECK(terminal_register_app(&ops, &spec, &session) ==
+          TERMINAL_REGISTRATION_SCHEDULE_FAILED);
+    CHECK(session.completed == 1 && state.install_calls == 0);
 
     /* Invalid specs and missing platform operations are rejected up front. */
-    reset_calls(&state); state.reboot_rc = 0;
+    reset_calls(&state); state.schedule_rc = 0;
     terminal_app_spec_t invalid_spec = spec; invalid_spec.app_id = 0;
-    CHECK(terminal_register_app(&ops, &invalid_spec) == TERMINAL_REGISTRATION_INVALID);
-    terminal_platform_ops_t incomplete_ops = ops; incomplete_ops.reboot_watch = NULL;
-    CHECK(terminal_register_app(&incomplete_ops, &spec) == TERMINAL_REGISTRATION_INVALID);
-    CHECK(terminal_register_app(NULL, &spec) == TERMINAL_REGISTRATION_INVALID);
-    CHECK(terminal_register_app(&ops, NULL) == TERMINAL_REGISTRATION_INVALID);
+    CHECK(terminal_register_app(&ops, &invalid_spec, &session) ==
+          TERMINAL_REGISTRATION_INVALID);
+    terminal_platform_ops_t incomplete_ops = ops;
+    incomplete_ops.reboot_watch = 0;
+    CHECK(terminal_register_app(&incomplete_ops, &spec, &session) ==
+          TERMINAL_REGISTRATION_INVALID);
+    CHECK(terminal_register_app(0, &spec, &session) == TERMINAL_REGISTRATION_INVALID);
+    CHECK(terminal_register_app(&ops, 0, &session) == TERMINAL_REGISTRATION_INVALID);
+    CHECK(terminal_register_app(&ops, &spec, 0) == TERMINAL_REGISTRATION_INVALID);
 
-    puts("TERMINAL install-notify-reboot host tests: PASS");
+    puts("TERMINAL UI-dispatched install-notify-reboot host tests: PASS");
     return EXIT_SUCCESS;
 }
