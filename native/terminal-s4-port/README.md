@@ -9,7 +9,8 @@ The complete m0tral reference is pinned as a Git submodule at `../m0tral-nativea
 - [x] Preserve the working Lua watchface as the existing safe entry point.
 - [x] Pin the complete upstream m0tral project without claiming its S3/MB10 binaries support O63.
 - [x] Add CI that checks out the submodule recursively and verifies the upstream source/license.
-- [x] Select Watch S3 as the closest native-app donor based on round 466×466 display, BES family and existing m0tral NuttX/LVGL app implementation (see PORT-SELECTION.md).
+- [x] Record m0tral's native Groq app support for classic Xiaomi Watch S4 (Global 5.4.2 / China 3.201.79) as a platform precedent; see GROQ-S4-REFERENCE.md.
+- [x] Keep Watch S3 as the primary **public source-code donor** because the Groq implementation itself is not present in the public MiWatchNativeApps tree; see PORT-SELECTION.md.
 - [x] Implement and host-test a firmware-independent TERMINAL registration flow in o63/terminal_registration.c.
 - [ ] Identify the exact firmware build fingerprint and CPU/ELF ABI from a trustworthy device/firmware report.
 - [ ] Verify the O63 NuttX module loader and relocation behavior.
