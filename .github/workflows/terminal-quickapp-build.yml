@@ -1,0 +1,41 @@
+name: TERMINAL Vela Quick App build
+
+on:
+  push:
+    branches:
+      - terminal-watch-os-m0tral-port
+    paths:
+      - "native/terminal-quickapp/**"
+      - ".github/workflows/terminal-quickapp-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: npm
+          cache-dependency-path: native/terminal-quickapp/package.json
+
+      - name: Install Vela toolchain
+        working-directory: native/terminal-quickapp
+        run: npm install --no-audit --no-fund
+
+      - name: Build TERMINAL RPK
+        working-directory: native/terminal-quickapp
+        run: npm run build
+
+      - name: Upload RPK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: terminal-quickapp-rpk
+          path: |
+            native/terminal-quickapp/dist/**/*.rpk
+            native/terminal-quickapp/**/*.rpk
+          if-no-files-found: warn
