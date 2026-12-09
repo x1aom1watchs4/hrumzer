@@ -28,9 +28,11 @@ The conformity record's HyperOS 2.0 field is a dated product/certification recor
 | ELF class, endianness, relocation model | No O63 native module inspected | UNKNOWN |
 | NuttX version/configuration | No O63 build fingerprint or system report | UNKNOWN |
 | LVGL version and ABI | Lua runtime exposes an `lvgl` module, but that does not prove the native LVGL ABI/version | UNKNOWN |
-| Package Manager interface | m0tral exposes examples for other platforms; no O63 interface binding found | UNKNOWN |
+| Native Package Manager C interface | m0tral exposes examples for other platforms; no O63 native C binding found | UNKNOWN |
 | App/page descriptor layout | No O63 header, symbol map, or verified descriptor sample | UNKNOWN |
-| Launcher registration | No O63-specific implementation verified | UNKNOWN |
+| Launcher registration via native C API | No O63-specific implementation verified | UNKNOWN |
+| Third-party package install over phone BLE | Exact O63 OronBox catalog entry advertises `thirdparty_app`; OronBox implements PREPARE_INSTALL_APP + MASS type 64 + REPORT_INSTALL_RESULT | COMMUNITY PROTOCOL EVIDENCE; target firmware acceptance still needs device-side confirmation |
+| Third-party app list / launch over phone BLE | Protocol defines GET_INSTALLED_LIST and LAUNCH_APP; OronBox implements phone-side packet handling | COMMUNITY PROTOCOL EVIDENCE; not a Lua watchface API |
 | System notification API | No O63-specific callable signature or payload verified | UNKNOWN |
 | UI-thread dispatch | m0tral documents deferred UI work on supported platforms; O63 dispatch contract not verified | UNKNOWN |
 | Post-boot persistence | No supported O63 startup extension point verified | UNKNOWN |
